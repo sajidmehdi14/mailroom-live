@@ -1,3 +1,5 @@
+import sys
+
 # ----- Data -----
 
 # Which department gets each kind of mail. Keys are case-sensitive.
@@ -100,3 +102,33 @@ def count_group_rows(text: str, group: str) -> int:
     in_group: list[list[str]] = [row for row in subscriber_rows(text) if row[3] == group]
     return len(in_group)
 
+
+
+def subscriber_groups(text: str) -> list[str]:
+    # Every group name that appears in the file, once each, in A-Z order.
+    groups: list[str] = []
+    for row in subscriber_rows(text):
+        if row[3] not in groups:
+            groups.append(row[3])
+    return sorted(groups)
+
+
+def subscriber_report(text: str) -> list[str]:
+    # The total first, then one indented line per group with its count.
+    lines: list[str] = ["Subscribers: " + str(count_emails(text))]
+    for group in subscriber_groups(text):
+        lines.append("  " + group + ": " + str(count_group_rows(text, group)))
+    return lines
+
+
+# ----- Command line -----
+# Runs only when this file is started directly (uv run mailroom.py ...),
+# never when checks.py or main.py import it.
+
+if __name__ == "__main__":
+    command_words: list[str] = sys.argv  # e.g. ["mailroom.py", "subscribers"]
+    if len(command_words) > 1 and command_words[1] == "subscribers":
+        for report_line in subscriber_report(read_subscribers("data/subscribers.csv")):
+            print(report_line)
+    else:
+        print("Usage: uv run mailroom.py subscribers")

@@ -113,6 +113,9 @@ they have already learned.
 - List slicing `lines[1:]` (everything after index 0).
 - `type(value)` to see a value's type.
 - `from mailroom import name` to use functions from another file (importing runs that file's top-level code).
+- `import sys` and `sys.argv`: the words typed on the command line, as a `list[str]`.
+- `if __name__ == "__main__":` runs a block only when the file is started directly, not when imported.
+- `list.append(item)` and membership tests `x in items` / `x not in items`.
 
 ## 5. NOT yet allowed (teach first)
 
@@ -120,7 +123,7 @@ These have **not** been covered. Do not use them in code the learner will read:
 
 - Writing files, CSV module (13.8 beyond plain reading), dates and `datetime` (13.9), reading tracebacks
   deliberately (13.10), pytest and test-first TDG (13.11).
-- Importing standard-library or third-party modules (only `from mailroom import ...` is taught), `if __name__ == "__main__":`.
+- Importing other standard-library or third-party modules (only `sys` and `from mailroom import ...` are taught).
 - f-strings and `.format()` (use `+` and `str(...)` for now).
 - `try` / `except`, raising exceptions.
 - Classes, `@dataclass`, `TypedDict`, `NamedTuple`, enums.
@@ -139,8 +142,8 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 - Every variable that is not obvious, every parameter and every return value has a type hint.
 - `uv run pyright` must report **0 errors** before any commit.
 - Project layout: `mailroom.py` holds data and functions only (prints nothing);
-  `check.py` holds every `assert` check; `main.py` prints the summary.
-- Checks are plain `assert` statements in `check.py`, until pytest is taught.
+  `checks.py` holds every `assert` check; `main.py` prints the summary.
+- Checks are plain `assert` statements in `checks.py`, until pytest is taught.
   Write the check first, see it fail, then write the code.
 - Money in integer cents; names say the unit (`amount_cents`).
 - Small functions with clear names. Prefer readable over clever.
@@ -153,7 +156,7 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 2. In development mode, build and run directly, then explain. In learning mode
    (a new concept), ask the learner to **predict** first and do not show the output.
 3. Make the smallest change that does the job.
-4. After a change: `uv run python check.py`, `uv run python main.py` and `uv run pyright`.
+4. After a change: `uv run python checks.py`, `uv run python main.py` and `uv run pyright`.
 5. Commit with a short, clear message describing what was learned or built.
    Push to `origin main` when the learner asks.
 
@@ -167,12 +170,13 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 | 2026-11-28 | 13.7 | Milestone 5 done: tray is `list[dict[str, str]]` (numbers stored as text, converted with `int(...)` so every record has one value type; mixed-type records need concepts not yet taught). `route` now takes a routing table. Added `count_by_department`, `urgent_items`, `heaviest_first`, `total_postage_due_cents`, 25 asserts and a printed morning summary. An assert caught a hand-math error in the expected postage total (120 vs real 340). |
 | 2026-11-28 | 13.7 | Subscribers: tests written first in `check.py` (str type, 24 emails, 8 daily-drinkers) and seen failing; file reading taught with `learn/read_file.py`; then `read_subscribers`, `subscriber_rows`, `count_emails`, `count_group_rows` added to `mailroom.py`. All checks pass. |
 | 2026-11-28 | 13.7 | Split into three files: `mailroom.py` (data + functions, no output), `check.py` (all 28 checks), `main.py` (morning summary). Importing `mailroom` no longer prints anything. |
+| 2026-11-28 | 13.7 | Renamed `check.py` to `checks.py`. Added `subscriber_groups`, `subscriber_report` (checks written first and seen failing) and a `subscribers` command: `uv run mailroom.py subscribers` prints the total (24) and each group (8 each). Taught `sys.argv`, `__name__ == "__main__"`, `.append`, `in`. |
 
 ## 9. Commands cheat sheet
 
 ```bash
 uv run python main.py     # print the morning mailroom summary
-uv run python check.py    # run all checks (silent unless one fails)
+uv run python checks.py   # run all checks (silent unless one fails)
 uv run pyright            # type check (strict)
 uv add --dev <tool>       # add a development tool
 git status                # what changed?
@@ -191,7 +195,7 @@ Milestones map to lessons. Status: ⬜ not started · 🟡 in progress · ✅ do
 | 3 | 13.5 | Problem mail: empty sender/department → "Unsorted"; postage due; process tray with `while` | ⏭ |
 | 4 | 13.6 | Functions with contracts: `route(kind) -> str`, `postage_due_cents(weight_grams, paid_cents) -> int`, checked with `assert` | ✅ |
 | 5 | 13.7 | Full tray as `list[dict[...]]`, routing table `dict[str, str]`, counts per department, filter urgent, sort by weight | ✅ |
-| 6 | 13.8 | Read data from a text file: `data/subscribers.csv` (read, count emails, count group rows), tested in `check.py` | ✅ |
+| 6 | 13.8 | Read data from a text file: `data/subscribers.csv` (read, count emails, count group rows), tested in `checks.py` | ✅ |
 | 7 | 13.9 | Received dates; "waiting too long" alerts | ⬜ |
 | 8 | 13.10 | Break it on purpose; read the errors | ⬜ |
 | 9 | 13.11 | Move asserts to pytest; work test-first (TDG) | ⬜ |

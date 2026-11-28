@@ -1,4 +1,4 @@
-# All checks for mailroom.py. Run with: uv run python check.py
+# All checks for mailroom.py. Run with: uv run python checks.py
 # The real code lives in mailroom.py; this file only tests it.
 # A passing check is silent; the first failing check stops the run with its message.
 
@@ -11,6 +11,7 @@ from mailroom import (
     postage_due_cents,
     read_subscribers,
     route,
+    subscriber_report,
     routing_table,
     total_postage_due_cents,
     tray,
@@ -73,5 +74,14 @@ assert count_emails(text) == 24, "there should be 24 emails"
 
 # 3. The daily-drinkers group has 8 rows.
 assert count_group_rows(text, "daily-drinkers") == 8, "daily-drinkers should have 8 rows"
+
+# 4. The subscriber report: total first, then each group in A-Z order.
+report: list[str] = subscriber_report(text)
+assert len(report) == 4, "report should have 4 lines: total plus 3 groups"
+assert report[0] == "Subscribers: 24", "first line is the total"
+assert report[1] == "  daily-drinkers: 8", "groups are listed A-Z with their counts"
+assert report[2] == "  gift-buyers: 8", "second group"
+assert report[3] == "  tea-curious: 8", "third group"
+assert subscriber_report("first_name,last_name,email,group\n") == ["Subscribers: 0"], "header only: total 0, no groups"
 
 print("All checks passed.")
