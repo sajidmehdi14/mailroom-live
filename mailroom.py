@@ -245,7 +245,7 @@ if __name__ == "__main__":
         for report_line in report_lines:
             print(report_line)
     elif command == "next-send":
-        print("Next send: " + next_send_date(run_date).isoformat())
+        print("next send: " + next_send_date(run_date).isoformat())
     else:
         print("Usage:")
         print("  uv run mailroom.py subscribers [file]")
