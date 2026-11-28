@@ -129,6 +129,17 @@ def choose_subscribers_file(command_words: list[str]) -> str:
     return "data/subscribers.csv"
 
 
+def subscriber_report_for_file(path: str) -> list[str]:
+    # Read the file and return its report. If the file does not exist, Python
+    # raises FileNotFoundError; "except" catches it and we return a friendly
+    # message instead of crashing with a traceback.
+    try:
+        text: str = read_subscribers(path)
+    except FileNotFoundError:
+        return ["Could not find the file: " + path, "Check the name and try again."]
+    return subscriber_report(text)
+
+
 # ----- Command line -----
 # Runs only when this file is started directly (uv run mailroom.py ...),
 # never when checks.py or main.py import it.
@@ -137,7 +148,7 @@ if __name__ == "__main__":
     command_words: list[str] = sys.argv  # e.g. ["mailroom.py", "subscribers"]
     if len(command_words) > 1 and command_words[1] == "subscribers":
         path: str = choose_subscribers_file(command_words)
-        for report_line in subscriber_report(read_subscribers(path)):
+        for report_line in subscriber_report_for_file(path):
             print(report_line)
     else:
         print("Usage: uv run mailroom.py subscribers [file]")

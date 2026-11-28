@@ -12,6 +12,7 @@ from mailroom import (
     read_subscribers,
     route,
     subscriber_report,
+    subscriber_report_for_file,
     choose_subscribers_file,
     routing_table,
     total_postage_due_cents,
@@ -89,5 +90,12 @@ assert subscriber_report("first_name,last_name,email,group\n") == ["Subscribers:
 assert choose_subscribers_file(["mailroom.py", "subscribers"]) == "data/subscribers.csv", "no file given: use the default"
 assert choose_subscribers_file(["mailroom.py", "subscribers", "other.csv"]) == "other.csv", "a file given: use it"
 assert choose_subscribers_file(["mailroom.py", "subscribers", "a.csv", "extra"]) == "a.csv", "extra words are ignored"
+
+# 6. Reading a report straight from a file path, including a missing file.
+assert subscriber_report_for_file(subscribers_path) == report, "a real file gives the normal report"
+assert subscriber_report_for_file("no/such/file.csv") == [
+    "Could not find the file: no/such/file.csv",
+    "Check the name and try again.",
+], "a missing file gives a friendly message, not a crash"
 
 print("All checks passed.")

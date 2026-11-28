@@ -116,6 +116,7 @@ they have already learned.
 - `import sys` and `sys.argv`: the words typed on the command line, as a `list[str]`.
 - `if __name__ == "__main__":` runs a block only when the file is started directly, not when imported.
 - `list.append(item)` and membership tests `x in items` / `x not in items`.
+- `try:` / `except FileNotFoundError:` to catch one specific error and respond kindly instead of crashing.
 
 ## 5. NOT yet allowed (teach first)
 
@@ -125,7 +126,7 @@ These have **not** been covered. Do not use them in code the learner will read:
   deliberately (13.10), pytest and test-first TDG (13.11).
 - Importing other standard-library or third-party modules (only `sys` and `from mailroom import ...` are taught).
 - f-strings and `.format()` (use `+` and `str(...)` for now).
-- `try` / `except`, raising exceptions.
+- Raising exceptions, catching broad errors (`except Exception`), `finally`, `sys.exit`.
 - Classes, `@dataclass`, `TypedDict`, `NamedTuple`, enums.
 - Tuples as a deliberate data structure, sets, `*args` / `**kwargs`, decorators,
   generators, `async`.
@@ -172,6 +173,7 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 | 2026-11-28 | 13.7 | Split into three files: `mailroom.py` (data + functions, no output), `check.py` (all 28 checks), `main.py` (morning summary). Importing `mailroom` no longer prints anything. |
 | 2026-11-28 | 13.7 | Renamed `check.py` to `checks.py`. Added `subscriber_groups`, `subscriber_report` (checks written first and seen failing) and a `subscribers` command: `uv run mailroom.py subscribers` prints the total (24) and each group (8 each). Taught `sys.argv`, `__name__ == "__main__"`, `.append`, `in`. |
 | 2026-11-28 | 13.7 | `subscribers` command takes an optional file: `uv run mailroom.py subscribers [file]`, via `choose_subscribers_file` (3 checks written first). Lesson: a function named `subscribers_path` clashed with a variable of the same name in `checks.py` (`TypeError: 'str' object is not callable`), so it was renamed. A missing file still crashes with `FileNotFoundError`; a friendly message needs `try`/`except`, not taught yet. |
+| 2026-11-28 | 13.7 | Friendly missing-file message: `subscriber_report_for_file` catches `FileNotFoundError` and returns "Could not find the file: ..." (2 checks written first). Taught `try`/`except`. The command still exits with code 0 on a missing file; a non-zero exit code needs `sys.exit`, not taught yet. |
 
 ## 9. Commands cheat sheet
 
