@@ -2,7 +2,14 @@
 # The real code lives in mailroom.py; this file only tests it.
 # A passing check is silent; the first failing check stops the run with its message.
 
+from datetime import date
+
 from mailroom import (
+    choose_run_date,
+    joined_within_days,
+    next_send_date,
+    option_value,
+    recent_report_for_file,
     count_by_department,
     count_emails,
     count_group_rows,
@@ -97,5 +104,41 @@ assert subscriber_report_for_file("no/such/file.csv") == [
     "Could not find the file: no/such/file.csv",
     "Check the name and try again.",
 ], "a missing file gives a friendly message, not a crash"
+
+# ----- Date checks -----
+
+run_date: date = date(2026, 11, 20)
+header: str = "first_name,last_name,email,group,joined_on,consent\n"
+
+# 7. Joined in the last 30 days (2026-10-21 up to and including 2026-11-20).
+assert joined_within_days(text, run_date, 30) == 7, "7 subscribers joined in the last 30 days"
+assert joined_within_days(header + "A,B,a@x.com,g,2026-10-21,c\n", run_date, 30) == 1, "joined exactly 30 days ago counts"
+assert joined_within_days(header + "A,B,a@x.com,g,2026-10-20,c\n", run_date, 30) == 0, "31 days ago does not count"
+assert joined_within_days(header + "A,B,a@x.com,g,2026-11-20,c\n", run_date, 30) == 1, "joined on the run date counts"
+assert joined_within_days(header + "A,B,a@x.com,g,2026-11-21,c\n", run_date, 30) == 0, "joined after the run date does not count"
+assert recent_report_for_file(subscribers_path, run_date, 30) == [
+    "Joined in the last 30 days (up to 2026-11-20): 7"
+], "recent report line"
+assert recent_report_for_file("no/such/file.csv", run_date, 30) == [
+    "Could not find the file: no/such/file.csv",
+    "Check the name and try again.",
+], "recent report: friendly message for a missing file"
+
+# 8. Next send: first Monday of the next month.
+assert next_send_date(date(2026, 11, 20)) == date(2026, 12, 7), "Nov 20 -> first Monday of December"
+assert next_send_date(date(2026, 12, 7)) == date(2027, 1, 4), "December rolls over to January next year"
+assert next_send_date(date(2026, 5, 15)) == date(2026, 6, 1), "June 1 2026 is itself a Monday"
+
+# 9. Reading options from the command line words.
+words: list[str] = ["mailroom.py", "subscribers", "--since-days", "30", "--run-date", "2026-11-20"]
+assert option_value(words, "--since-days") == "30", "value after --since-days"
+assert option_value(words, "--run-date") == "2026-11-20", "value after --run-date"
+assert option_value(words, "--missing") == "", "option not given: empty string"
+assert option_value(["mailroom.py", "next-send", "--run-date"], "--run-date") == "", "option with no value: empty string"
+assert choose_run_date(["mailroom.py", "next-send", "--run-date", "2026-12-07"], date(2000, 1, 1)) == date(2026, 12, 7), "--run-date wins over today"
+assert choose_run_date(["mailroom.py", "next-send"], date(2026, 11, 20)) == date(2026, 11, 20), "no --run-date: use today"
+assert choose_subscribers_file(["mailroom.py", "subscribers", "--since-days", "30"]) == "data/subscribers.csv", "option values are not file names"
+assert choose_subscribers_file(["mailroom.py", "subscribers", "--since-days", "30", "other.csv"]) == "other.csv", "file after options"
+assert choose_subscribers_file(["mailroom.py", "subscribers", "other.csv", "--run-date", "2026-11-20"]) == "other.csv", "file before options"
 
 print("All checks passed.")

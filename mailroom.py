@@ -1,4 +1,5 @@
 import sys
+from datetime import date, timedelta
 
 # ----- Data -----
 
@@ -121,11 +122,28 @@ def subscriber_report(text: str) -> list[str]:
     return lines
 
 
+def plain_words(command_words: list[str]) -> list[str]:
+    # The words that are not options: drops every "--name" and the word after it.
+    # ["mailroom.py", "subscribers", "--since-days", "30", "a.csv"]
+    #   -> ["mailroom.py", "subscribers", "a.csv"]
+    plain: list[str] = []
+    skip_next: bool = False
+    for word in command_words:
+        if skip_next:
+            skip_next = False
+        elif word.startswith("--"):
+            skip_next = True
+        else:
+            plain.append(word)
+    return plain
+
+
 def choose_subscribers_file(command_words: list[str]) -> str:
-    # command_words looks like ["mailroom.py", "subscribers", "other.csv"].
-    # Index 2 is the file, if one was typed; otherwise use the default file.
-    if len(command_words) > 2:
-        return command_words[2]
+    # After dropping options, index 2 is the file if one was typed;
+    # otherwise use the default file.
+    plain: list[str] = plain_words(command_words)
+    if len(plain) > 2:
+        return plain[2]
     return "data/subscribers.csv"
 
 
@@ -136,8 +154,73 @@ def subscriber_report_for_file(path: str) -> list[str]:
     try:
         text: str = read_subscribers(path)
     except FileNotFoundError:
-        return ["Could not find the file: " + path, "Check the name and try again."]
+        return missing_file_message(path)
     return subscriber_report(text)
+
+
+def missing_file_message(path: str) -> list[str]:
+    return ["Could not find the file: " + path, "Check the name and try again."]
+
+
+# ----- Dates -----
+# Rule: the logic never reads today's date. The run date is always passed in;
+# only the command-line block below calls date.today().
+
+
+def joined_within_days(text: str, run_date: date, days: int) -> int:
+    # Counts subscribers who joined from (run_date - days) up to run_date,
+    # both ends included. Column 4 is joined_on, written like "2026-10-21".
+    earliest: date = run_date - timedelta(days=days)
+    recent: list[list[str]] = [
+        row
+        for row in subscriber_rows(text)
+        if date.fromisoformat(row[4]) >= earliest and date.fromisoformat(row[4]) <= run_date
+    ]
+    return len(recent)
+
+
+def recent_report_for_file(path: str, run_date: date, days: int) -> list[str]:
+    try:
+        text: str = read_subscribers(path)
+    except FileNotFoundError:
+        return missing_file_message(path)
+    count: int = joined_within_days(text, run_date, days)
+    return [
+        "Joined in the last " + str(days) + " days (up to " + run_date.isoformat() + "): " + str(count)
+    ]
+
+
+def next_send_date(run_date: date) -> date:
+    # First day of next month (December rolls over to January of next year),
+    # then step forward one day at a time until we reach a Monday.
+    if run_date.month == 12:
+        day: date = date(run_date.year + 1, 1, 1)
+    else:
+        day = date(run_date.year, run_date.month + 1, 1)
+    while day.weekday() != 0:  # weekday(): Monday is 0, Sunday is 6
+        day = day + timedelta(days=1)
+    return day
+
+
+# ----- Reading the command line -----
+
+
+def option_value(command_words: list[str], name: str) -> str:
+    # The word right after `name` (e.g. "--run-date"), or "" if it is missing.
+    index: int = 0
+    while index < len(command_words) - 1:
+        if command_words[index] == name:
+            return command_words[index + 1]
+        index += 1
+    return ""
+
+
+def choose_run_date(command_words: list[str], today: date) -> date:
+    # --run-date wins if it was typed; otherwise use the `today` passed in.
+    typed: str = option_value(command_words, "--run-date")
+    if typed == "":
+        return today
+    return date.fromisoformat(typed)
 
 
 # ----- Command line -----
@@ -145,10 +228,26 @@ def subscriber_report_for_file(path: str) -> list[str]:
 # never when checks.py or main.py import it.
 
 if __name__ == "__main__":
-    command_words: list[str] = sys.argv  # e.g. ["mailroom.py", "subscribers"]
-    if len(command_words) > 1 and command_words[1] == "subscribers":
+    command_words: list[str] = sys.argv  # e.g. ["mailroom.py", "next-send", "--run-date", "2026-11-20"]
+    # The ONLY place in the project that reads today's date.
+    run_date: date = choose_run_date(command_words, date.today())
+    command: str = ""
+    if len(command_words) > 1:
+        command = command_words[1]
+
+    if command == "subscribers":
         path: str = choose_subscribers_file(command_words)
-        for report_line in subscriber_report_for_file(path):
+        since_days: str = option_value(command_words, "--since-days")
+        if since_days == "":
+            report_lines: list[str] = subscriber_report_for_file(path)
+        else:
+            report_lines = recent_report_for_file(path, run_date, int(since_days))
+        for report_line in report_lines:
             print(report_line)
+    elif command == "next-send":
+        print("Next send: " + next_send_date(run_date).isoformat())
     else:
-        print("Usage: uv run mailroom.py subscribers [file]")
+        print("Usage:")
+        print("  uv run mailroom.py subscribers [file]")
+        print("  uv run mailroom.py subscribers --since-days N [--run-date YYYY-MM-DD] [file]")
+        print("  uv run mailroom.py next-send [--run-date YYYY-MM-DD]")

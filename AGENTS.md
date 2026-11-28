@@ -117,14 +117,17 @@ they have already learned.
 - `if __name__ == "__main__":` runs a block only when the file is started directly, not when imported.
 - `list.append(item)` and membership tests `x in items` / `x not in items`.
 - `try:` / `except FileNotFoundError:` to catch one specific error and respond kindly instead of crashing.
+- Dates: `from datetime import date, timedelta`; `date(2026, 11, 20)`, `date.fromisoformat("2026-11-20")`,
+  `.isoformat()`, `.year` / `.month`, `.weekday()` (Monday is 0), `date - timedelta(days=30)`, comparing dates with `<` / `>=`.
+- `str.startswith("--")`.
 
 ## 5. NOT yet allowed (teach first)
 
 These have **not** been covered. Do not use them in code the learner will read:
 
-- Writing files, CSV module (13.8 beyond plain reading), dates and `datetime` (13.9), reading tracebacks
+- Writing files, CSV module (13.8 beyond plain reading), time zones and `datetime.datetime`, reading tracebacks
   deliberately (13.10), pytest and test-first TDG (13.11).
-- Importing other standard-library or third-party modules (only `sys` and `from mailroom import ...` are taught).
+- Importing other standard-library or third-party modules (only `sys`, `datetime` and `from mailroom import ...` are taught).
 - f-strings and `.format()` (use `+` and `str(...)` for now).
 - Raising exceptions, catching broad errors (`except Exception`), `finally`, `sys.exit`.
 - Classes, `@dataclass`, `TypedDict`, `NamedTuple`, enums.
@@ -147,6 +150,9 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 - Checks are plain `assert` statements in `checks.py`, until pytest is taught.
   Write the check first, see it fail, then write the code.
 - Money in integer cents; names say the unit (`amount_cents`).
+- **Never read today's date inside the logic. Pass the run date in.** Functions take a
+  `run_date: date` parameter; only the `if __name__ == "__main__":` command-line block
+  may call `date.today()`. This keeps every date function testable with fixed dates.
 - Small functions with clear names. Prefer readable over clever.
 - Explain any non-obvious line with a short comment in plain English.
 
@@ -174,6 +180,7 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 | 2026-11-28 | 13.7 | Renamed `check.py` to `checks.py`. Added `subscriber_groups`, `subscriber_report` (checks written first and seen failing) and a `subscribers` command: `uv run mailroom.py subscribers` prints the total (24) and each group (8 each). Taught `sys.argv`, `__name__ == "__main__"`, `.append`, `in`. |
 | 2026-11-28 | 13.7 | `subscribers` command takes an optional file: `uv run mailroom.py subscribers [file]`, via `choose_subscribers_file` (3 checks written first). Lesson: a function named `subscribers_path` clashed with a variable of the same name in `checks.py` (`TypeError: 'str' object is not callable`), so it was renamed. A missing file still crashes with `FileNotFoundError`; a friendly message needs `try`/`except`, not taught yet. |
 | 2026-11-28 | 13.7 | Friendly missing-file message: `subscriber_report_for_file` catches `FileNotFoundError` and returns "Could not find the file: ..." (2 checks written first). Taught `try`/`except`. The command still exits with code 0 on a missing file; a non-zero exit code needs `sys.exit`, not taught yet. |
+| 2026-11-28 | 13.7 | Dates (checks first, 21 new): `joined_within_days` (run date minus N days up to the run date, both ends included; 7 for 2026-11-20), `next_send_date` (first Monday of next month; 2026-12-07, 2027-01-04), `option_value`, `choose_run_date`, `plain_words`. Commands `subscribers --since-days N` and `next-send`, both with `--run-date`. Rule added: never read today's date inside the logic. A badly typed date or number (e.g. `--run-date 2026-13-01`) still crashes with `ValueError`. |
 
 ## 9. Commands cheat sheet
 
@@ -182,6 +189,8 @@ uv run python main.py     # print the morning mailroom summary
 uv run python checks.py   # run all checks (silent unless one fails)
 uv run mailroom.py subscribers   # subscriber total and count per group
 uv run mailroom.py subscribers other.csv   # same report for another file
+uv run mailroom.py subscribers --since-days 30 [--run-date 2026-11-20]   # joined recently
+uv run mailroom.py next-send [--run-date 2026-11-20]   # first Monday of next month
 uv run pyright            # type check (strict)
 uv add --dev <tool>       # add a development tool
 git status                # what changed?
@@ -201,7 +210,7 @@ Milestones map to lessons. Status: ⬜ not started · 🟡 in progress · ✅ do
 | 4 | 13.6 | Functions with contracts: `route(kind) -> str`, `postage_due_cents(weight_grams, paid_cents) -> int`, checked with `assert` | ✅ |
 | 5 | 13.7 | Full tray as `list[dict[...]]`, routing table `dict[str, str]`, counts per department, filter urgent, sort by weight | ✅ |
 | 6 | 13.8 | Read data from a text file: `data/subscribers.csv` (read, count emails, count group rows), tested in `checks.py` | ✅ |
-| 7 | 13.9 | Received dates; "waiting too long" alerts | ⬜ |
+| 7 | 13.9 | Dates: subscribers joined in the last N days; next send = first Monday of next month; `--run-date` option | ✅ |
 | 8 | 13.10 | Break it on purpose; read the errors | ⬜ |
 | 9 | 13.11 | Move asserts to pytest; work test-first (TDG) | ⬜ |
 

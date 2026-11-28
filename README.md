@@ -10,5 +10,7 @@ uv run python main.py   # morning mailroom summary
 uv run python checks.py # all checks
 uv run mailroom.py subscribers  # subscriber counts
 uv run mailroom.py subscribers other.csv  # counts for another file
+uv run mailroom.py subscribers --since-days 30 --run-date 2026-11-20
+uv run mailroom.py next-send --run-date 2026-11-20
 uv run pyright          # type check (strict)
 ```
