@@ -120,20 +120,24 @@ they have already learned.
 - Dates: `from datetime import date, timedelta`; `date(2026, 11, 20)`, `date.fromisoformat("2026-11-20")`,
   `.isoformat()`, `.year` / `.month`, `.weekday()` (Monday is 0), `date - timedelta(days=30)`, comparing dates with `<` / `>=`.
 - `str.startswith("--")`.
+- pytest: test files `tests/test_*.py`, functions `def test_<behavior>() -> None:`
+  with plain `assert`; `uv run pytest` finds and runs them all and names any that fail.
+  Config in `pyproject.toml` (`testpaths = ["tests"]`, `pythonpath = ["."]`).
 
 ## 5. NOT yet allowed (teach first)
 
 These have **not** been covered. Do not use them in code the learner will read:
 
 - Writing files, CSV module (13.8 beyond plain reading), time zones and `datetime.datetime`, reading tracebacks
-  deliberately (13.10), pytest and test-first TDG (13.11).
+  deliberately (13.10). (pytest from 13.11 is taught: see section 4.)
 - Importing other standard-library or third-party modules (only `sys`, `datetime` and `from mailroom import ...` are taught).
 - f-strings and `.format()` (use `+` and `str(...)` for now).
 - Raising exceptions, catching broad errors (`except Exception`), `finally`, `sys.exit`.
 - Classes, `@dataclass`, `TypedDict`, `NamedTuple`, enums.
 - Tuples as a deliberate data structure, sets, `*args` / `**kwargs`, decorators,
   generators, `async`.
-- Third-party packages (pyright as a dev tool is the only dependency).
+- Third-party packages (pyright and pytest as dev tools are the only dependencies).
+- pytest fixtures, `parametrize`, `raises`, conftest.py, mocking.
 
 **If something new is genuinely needed:** stop and **teach the concept first**
 using PRIMM-AI+ — a tiny standalone example, ask the learner to predict, run it,
@@ -145,10 +149,13 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 - Python 3.14, managed by `uv`. Never use `pip` directly; add packages with `uv add`.
 - Every variable that is not obvious, every parameter and every return value has a type hint.
 - `uv run pyright` must report **0 errors** before any commit.
-- Project layout: `mailroom.py` holds data and functions only (prints nothing);
-  `checks.py` holds every `assert` check; `main.py` prints the summary.
-- Checks are plain `assert` statements in `checks.py`, until pytest is taught.
-  Write the check first, see it fail, then write the code.
+- Project layout: `mailroom.py` holds data and functions only (prints nothing
+  when imported); `tests/` holds the pytest tests; `main.py` prints the summary.
+- **The checks are now tests** (pytest, `tests/test_*.py`). `checks.py` is gone.
+  One test per behavior, and each test is named for the behavior it checks
+  (`test_joined_exactly_30_days_ago_counts`, not `test_dates_2`). A test function
+  is `def test_<behavior>() -> None:` with a plain `assert` inside.
+- Write the test first, see it fail, then write the code.
 - Money in integer cents; names say the unit (`amount_cents`).
 - **Never read today's date inside the logic. Pass the run date in.** Functions take a
   `run_date: date` parameter; only the `if __name__ == "__main__":` command-line block
@@ -165,7 +172,7 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 3. Make the smallest change that does the job.
 4. **When something breaks, show the learner the full error, exactly as printed,
    before changing anything.** No fix, no edit and no retry until they have seen it.
-5. After a change: `uv run python checks.py`, `uv run python main.py` and `uv run pyright`.
+5. After a change: `uv run pytest`, `uv run python main.py` and `uv run pyright`.
 6. Commit with a short, clear message describing what was learned or built.
    Push to `origin main` when the learner asks.
 
@@ -183,12 +190,14 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 | 2026-11-28 | 13.7 | `subscribers` command takes an optional file: `uv run mailroom.py subscribers [file]`, via `choose_subscribers_file` (3 checks written first). Lesson: a function named `subscribers_path` clashed with a variable of the same name in `checks.py` (`TypeError: 'str' object is not callable`), so it was renamed. A missing file still crashes with `FileNotFoundError`; a friendly message needs `try`/`except`, not taught yet. |
 | 2026-11-28 | 13.7 | Friendly missing-file message: `subscriber_report_for_file` catches `FileNotFoundError` and returns "Could not find the file: ..." (2 checks written first). Taught `try`/`except`. The command still exits with code 0 on a missing file; a non-zero exit code needs `sys.exit`, not taught yet. |
 | 2026-11-28 | 13.7 | Dates (checks first, 21 new): `joined_within_days` (run date minus N days up to the run date, both ends included; 7 for 2026-11-20), `next_send_date` (first Monday of next month; 2026-12-07, 2027-01-04), `option_value`, `choose_run_date`, `plain_words`. Commands `subscribers --since-days N` and `next-send`, both with `--run-date`. Rule added: never read today's date inside the logic. A badly typed date or number (e.g. `--run-date 2026-13-01`) still crashes with `ValueError`. |
+| 2026-11-28 | 13.7 | Checks moved to pytest: the 58 asserts in `checks.py` became 54 tests in `tests/` (`test_mail_tray.py`, `test_subscribers.py`, `test_dates.py`, `test_command_line.py`), one per behavior, each named for it; the 5 report-line asserts became one test. `checks.py` deleted. All 54 pass. |
 
 ## 9. Commands cheat sheet
 
 ```bash
 uv run python main.py     # print the morning mailroom summary
-uv run python checks.py   # run all checks (silent unless one fails)
+uv run pytest             # run all tests
+uv run pytest -v          # list every test by name with PASSED/FAILED
 uv run mailroom.py subscribers   # subscriber total and count per group
 uv run mailroom.py subscribers other.csv   # same report for another file
 uv run mailroom.py subscribers --since-days 30 [--run-date 2026-11-20]   # joined recently
@@ -211,10 +220,10 @@ Milestones map to lessons. Status: ⬜ not started · 🟡 in progress · ✅ do
 | 3 | 13.5 | Problem mail: empty sender/department → "Unsorted"; postage due; process tray with `while` | ⏭ |
 | 4 | 13.6 | Functions with contracts: `route(kind) -> str`, `postage_due_cents(weight_grams, paid_cents) -> int`, checked with `assert` | ✅ |
 | 5 | 13.7 | Full tray as `list[dict[...]]`, routing table `dict[str, str]`, counts per department, filter urgent, sort by weight | ✅ |
-| 6 | 13.8 | Read data from a text file: `data/subscribers.csv` (read, count emails, count group rows), tested in `checks.py` | ✅ |
+| 6 | 13.8 | Read data from a text file: `data/subscribers.csv` (read, count emails, count group rows), tested in `tests/test_subscribers.py` | ✅ |
 | 7 | 13.9 | Dates: subscribers joined in the last N days; next send = first Monday of next month; `--run-date` option | ✅ |
 | 8 | 13.10 | Break it on purpose; read the errors | ⬜ |
-| 9 | 13.11 | Move asserts to pytest; work test-first (TDG) | ⬜ |
+| 9 | 13.11 | Move asserts to pytest; work test-first (TDG) | ✅ |
 
 **Postage rule used in the project (made up for learning):** 60 cents covers up
 to 20 grams; every gram above 20 costs 2 more cents. Postage due is never negative.
