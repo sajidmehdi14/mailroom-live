@@ -154,6 +154,7 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 | 2026-11-28 | 13.7 | Project created with `uv` (Python 3.14), strict pyright, this AGENTS.md, GitHub repo. `main.py` prints a greeting using a typed function. |
 | 2026-11-28 | 13.7 | Theme agreed: company mailroom. Learner skipped milestones 1–3 (basics feel solid) and starts at milestone 4. Predict exercise written in `mailroom.py`. |
 | 2026-11-28 | 13.7 | Learner chose development mode (PRIMM-AI+ skipped for building; still used to teach new concepts). Milestone 4 done: `route` and `postage_due_cents` with 11 asserts. Known limitation: `route("Package")` goes to Front Desk because matching is case-sensitive; fixing it needs `.lower()`, which is not taught yet. |
+| 2026-11-28 | 13.7 | Milestone 5 done: tray is `list[dict[str, str]]` (numbers stored as text, converted with `int(...)` so every record has one value type; mixed-type records need concepts not yet taught). `route` now takes a routing table. Added `count_by_department`, `urgent_items`, `heaviest_first`, `total_postage_due_cents`, 25 asserts and a printed morning summary. An assert caught a hand-math error in the expected postage total (120 vs real 340). |
 
 ## 9. Commands cheat sheet
 
@@ -176,7 +177,7 @@ Milestones map to lessons. Status: ⬜ not started · 🟡 in progress · ✅ do
 | 2 | 13.4 | Route an item with `if/elif/else`; loop over a few items | ⏭ |
 | 3 | 13.5 | Problem mail: empty sender/department → "Unsorted"; postage due; process tray with `while` | ⏭ |
 | 4 | 13.6 | Functions with contracts: `route(kind) -> str`, `postage_due_cents(weight_grams, paid_cents) -> int`, checked with `assert` | ✅ |
-| 5 | 13.7 | Full tray as `list[dict[...]]`, routing table `dict[str, str]`, counts per department, filter urgent, sort by weight | ⬜ |
+| 5 | 13.7 | Full tray as `list[dict[...]]`, routing table `dict[str, str]`, counts per department, filter urgent, sort by weight | ✅ |
 | 6 | 13.8 | Read the tray from a text file | ⬜ |
 | 7 | 13.9 | Received dates; "waiting too long" alerts | ⬜ |
 | 8 | 13.10 | Break it on purpose; read the errors | ⬜ |
