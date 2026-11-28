@@ -163,8 +163,10 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 2. In development mode, build and run directly, then explain. In learning mode
    (a new concept), ask the learner to **predict** first and do not show the output.
 3. Make the smallest change that does the job.
-4. After a change: `uv run python checks.py`, `uv run python main.py` and `uv run pyright`.
-5. Commit with a short, clear message describing what was learned or built.
+4. **When something breaks, show the learner the full error, exactly as printed,
+   before changing anything.** No fix, no edit and no retry until they have seen it.
+5. After a change: `uv run python checks.py`, `uv run python main.py` and `uv run pyright`.
+6. Commit with a short, clear message describing what was learned or built.
    Push to `origin main` when the learner asks.
 
 ## 8. Progress log
