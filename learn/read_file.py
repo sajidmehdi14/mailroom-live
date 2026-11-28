@@ -1,4 +1,4 @@
-# Lesson: reading a text file (new concept, taught before use in checks.py)
+# Lesson: reading a text file (new concept, taught before use in mailroom.py and its tests)
 
 with open("learn/tray.txt", encoding="utf-8") as file:
     text: str = file.read()

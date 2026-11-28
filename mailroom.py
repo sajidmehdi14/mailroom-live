@@ -225,7 +225,7 @@ def choose_run_date(command_words: list[str], today: date) -> date:
 
 # ----- Command line -----
 # Runs only when this file is started directly (uv run mailroom.py ...),
-# never when checks.py or main.py import it.
+# never when main.py or the tests in tests/ import it.
 
 if __name__ == "__main__":
     command_words: list[str] = sys.argv  # e.g. ["mailroom.py", "next-send", "--run-date", "2026-11-20"]

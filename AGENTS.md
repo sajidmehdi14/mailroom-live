@@ -151,7 +151,8 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 - `uv run pyright` must report **0 errors** before any commit.
 - Project layout: `mailroom.py` holds data and functions only (prints nothing
   when imported); `tests/` holds the pytest tests; `main.py` prints the summary.
-- **The checks are now tests** (pytest, `tests/test_*.py`). `checks.py` is gone.
+- **The checks are now tests** (pytest, `tests/test_*.py`). `checks.py` is gone:
+  wherever an old instruction says `uv run python checks.py`, run `uv run pytest` instead.
   One test per behavior, and each test is named for the behavior it checks
   (`test_joined_exactly_30_days_ago_counts`, not `test_dates_2`). A test function
   is `def test_<behavior>() -> None:` with a plain `assert` inside.
@@ -191,6 +192,7 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 | 2026-11-28 | 13.7 | Friendly missing-file message: `subscriber_report_for_file` catches `FileNotFoundError` and returns "Could not find the file: ..." (2 checks written first). Taught `try`/`except`. The command still exits with code 0 on a missing file; a non-zero exit code needs `sys.exit`, not taught yet. |
 | 2026-11-28 | 13.7 | Dates (checks first, 21 new): `joined_within_days` (run date minus N days up to the run date, both ends included; 7 for 2026-11-20), `next_send_date` (first Monday of next month; 2026-12-07, 2027-01-04), `option_value`, `choose_run_date`, `plain_words`. Commands `subscribers --since-days N` and `next-send`, both with `--run-date`. Rule added: never read today's date inside the logic. A badly typed date or number (e.g. `--run-date 2026-13-01`) still crashes with `ValueError`. |
 | 2026-11-28 | 13.7 | Checks moved to pytest: the 58 asserts in `checks.py` became 54 tests in `tests/` (`test_mail_tray.py`, `test_subscribers.py`, `test_dates.py`, `test_command_line.py`), one per behavior, each named for it; the 5 report-line asserts became one test. `checks.py` deleted. All 54 pass. |
+| 2026-11-28 | 13.7 | Date test run used the old `uv run python checks.py` (file deleted, so it failed). Stale `checks.py` mentions in code comments fixed; AGENTS.md now maps the old command to `uv run pytest`. |
 
 ## 9. Commands cheat sheet
 
