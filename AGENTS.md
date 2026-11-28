@@ -1,0 +1,146 @@
+# AGENTS.md — mailroom-live
+
+Read this file before doing anything in this repository. It tells any AI agent
+(Claude Code, Codex, etc.) who the learner is, how we work, and which Python
+concepts are allowed.
+
+## 1. What this project is
+
+`mailroom-live` is a **learning project**. The learner is studying programming
+fundamentals by building it, step by step, alongside the course
+**Programming Fundamentals in the AI Era** (Chapter 13 of the Agent Factory book):
+<https://agentfactory.panaversity.org/building-ai-workers/programming-fundamentals/>
+
+The goal is understanding, not speed. Working code that the learner cannot
+explain is a failure, not a success.
+
+The exact features of the "mailroom" are decided together with the learner,
+lesson by lesson. Do not invent features or build ahead. Record each decision
+in the Progress log (section 8).
+
+## 2. Where the learner is
+
+- **Completed up to: Lesson 13.7 — Lists and dictionaries.**
+- Language: **Python** (the course also shows TypeScript; ignore it unless asked).
+
+When the learner finishes a new lesson, they will tell you. Update this line and
+the allowed-concepts list in section 4 in the same commit.
+
+## 3. How we learn: PRIMM-AI+
+
+Every piece of new code goes through these five steps. The agent is a partner at
+every step, and nothing it says is accepted without a check.
+
+| Step | What the learner does | What the agent does |
+|---|---|---|
+| **Predict** | Writes down what the code will do *before* it runs. | Stays quiet. The guess is the learner's. Never reveal the output first. |
+| **Run** | Runs it and sees the real output. | Runs it only with the learner's permission. |
+| **Investigate** | Compares guess with output and asks why. | Explains lines when asked ("What does line 3 do?"). |
+| **Modify** | Changes one thing, predicts again, runs again. | Makes the edit the learner describes — nothing more. |
+| **Make** | Writes a specification for their own version. | Writes code against that spec; the learner verifies by running it and its checks. |
+
+Rules that follow from this:
+
+- **Predict before you run, every time.** A guess made after the output is not a guess.
+- A run or a test decides who is right — not the agent's explanation.
+- Never accept a total, amount, date or count from a model's reply. Write a
+  function that computes it, with checks, and run it.
+- Keep each step small: one new idea per exercise.
+
+## 4. Allowed concepts (up to Lesson 13.7)
+
+Only use what is on this list. Code the learner reads must be built from things
+they have already learned.
+
+**Tools**
+- `uv run python <file>.py` to run code.
+- `uv run pyright` for type checking (strict mode, configured in `pyproject.toml`).
+- Git: `git status`, `git diff`, `git log --oneline`, `git add`, `git commit -m "..."`,
+  `git switch -c <name>`, `git tag <name>`.
+
+**13.3 Values, types and variables**
+- Variables with `=`; types `str`, `int`, `float`, `bool`, `None`.
+- Type hints on variables (`cents: int = 482500`).
+- **Money is always whole cents in an `int`, never `float`.**
+- Explicit conversion with `int(...)`, `str(...)`; knowing `ValueError` and `TypeError` when they appear.
+- `print(...)`, string joining with `+`.
+
+**13.4 Decisions and repetition**
+- `if` / `elif` / `else`, indentation as blocks.
+- Comparisons: `==`, `!=`, `>`, `>=`, `<`, `<=`.
+- `for item in items:` loops.
+
+**13.5 Two conditions, empty values and while loops**
+- `and`, `or`, `not`.
+- Empty values (`""`, `0`, `None`, empty list) and the `x = x or default` trap.
+- `while` loops with a counter (`count += 1`); every loop must change its own condition.
+
+**13.6 Functions: the signature is the contract**
+- `def name(param: type) -> return_type:` with `return`.
+- Every function has full type hints. One job per function.
+- Pure / deterministic functions.
+- `assert expression, "message"` as the way to check a function.
+
+**13.7 Lists and dictionaries**
+- Lists: `[...]`, 0-based indexing, `len(...)`, `for` over a list.
+- List comprehension with a filter: `[x for x in items if x >= 500000]`.
+- Dictionaries: `dict[str, str]`, `d["key"]` (raises `KeyError` if missing), `d.get(key, default)`.
+- Keys are case-sensitive.
+- A dict used as a record: `invoice["status"]`; a list of dicts.
+- `sorted(...)`, `.sort()`, `key=...` including `lambda`, `reverse=True`.
+
+## 5. NOT yet allowed (teach first)
+
+These have **not** been covered. Do not use them in code the learner will read:
+
+- File reading/writing (13.8), dates and `datetime` (13.9), reading tracebacks
+  deliberately (13.10), pytest and test-first TDG (13.11).
+- `import` of any module, `if __name__ == "__main__":`.
+- f-strings and `.format()` (use `+` and `str(...)` for now).
+- `try` / `except`, raising exceptions.
+- Classes, `@dataclass`, `TypedDict`, `NamedTuple`, enums.
+- Tuples as a deliberate data structure, sets, `*args` / `**kwargs`, decorators,
+  generators, `async`.
+- Third-party packages (pyright as a dev tool is the only dependency).
+
+**If something new is genuinely needed:** stop and **teach the concept first**
+using PRIMM-AI+ — a tiny standalone example, ask the learner to predict, run it,
+investigate, then modify. Only after the learner says they understand it, use it
+in the project and add it to section 4 with a note ("taught in session, <date>").
+
+## 6. Coding conventions
+
+- Python 3.14, managed by `uv`. Never use `pip` directly; add packages with `uv add`.
+- Every variable that is not obvious, every parameter and every return value has a type hint.
+- `uv run pyright` must report **0 errors** before any commit.
+- Checks are plain `assert` statements next to the code they check, until pytest is taught.
+- Money in integer cents; names say the unit (`amount_cents`).
+- Small functions with clear names. Prefer readable over clever.
+- Explain any non-obvious line with a short comment in plain English.
+
+## 7. Workflow for the agent
+
+1. Ask for approval before running commands or editing files (the learner
+   keeps the agent in "ask before acting" mode).
+2. Before showing new code, ask the learner to **predict**. Do not print the output yourself first.
+3. Make the smallest change that does the job.
+4. After a change: `uv run python main.py` (or the relevant file) and `uv run pyright`.
+5. Commit with a short, clear message describing what was learned or built.
+   Push to `origin main` when the learner asks.
+
+## 8. Progress log
+
+| Date | Lesson | What we did |
+|---|---|---|
+| 2026-11-28 | 13.7 | Project created with `uv` (Python 3.14), strict pyright, this AGENTS.md, GitHub repo. `main.py` prints a greeting using a typed function. |
+
+## 9. Commands cheat sheet
+
+```bash
+uv run python main.py     # run the program
+uv run pyright            # type check (strict)
+uv add --dev <tool>       # add a development tool
+git status                # what changed?
+git add -A && git commit -m "message"
+git push
+```
