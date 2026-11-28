@@ -14,9 +14,13 @@ fundamentals by building it, step by step, alongside the course
 The goal is understanding, not speed. Working code that the learner cannot
 explain is a failure, not a success.
 
-The exact features of the "mailroom" are decided together with the learner,
-lesson by lesson. Do not invent features or build ahead. Record each decision
-in the Progress log (section 8).
+**The mailroom:** a program that sorts a small company's incoming mail. A tray
+of items (letters, invoices, packages) arrives each morning; the program routes
+each item to a department, flags problem mail (missing department, postage due),
+and prints a summary of the day. The milestone roadmap is in section 10.
+
+Features are added one milestone at a time, together with the learner. Do not
+invent features or build ahead. Record each decision in the Progress log (section 8).
 
 ## 2. Where the learner is
 
@@ -133,6 +137,7 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 | Date | Lesson | What we did |
 |---|---|---|
 | 2026-11-28 | 13.7 | Project created with `uv` (Python 3.14), strict pyright, this AGENTS.md, GitHub repo. `main.py` prints a greeting using a typed function. |
+| 2026-11-28 | 13.7 | Theme agreed: company mailroom. Learner skipped milestones 1–3 (basics feel solid) and starts at milestone 4. Predict exercise written in `mailroom.py`. |
 
 ## 9. Commands cheat sheet
 
@@ -144,3 +149,22 @@ git status                # what changed?
 git add -A && git commit -m "message"
 git push
 ```
+
+## 10. Roadmap
+
+Milestones map to lessons. Status: ⬜ not started · 🟡 in progress · ✅ done · ⏭ skipped.
+
+| # | Lesson | Build | Status |
+|---|---|---|---|
+| 1 | 13.3 | One mail item as typed variables (`sender`, `department`, `kind`, `weight_grams`, `postage_cents`) | ⏭ |
+| 2 | 13.4 | Route an item with `if/elif/else`; loop over a few items | ⏭ |
+| 3 | 13.5 | Problem mail: empty sender/department → "Unsorted"; postage due; process tray with `while` | ⏭ |
+| 4 | 13.6 | Functions with contracts: `route(kind) -> str`, `postage_due_cents(weight_grams, paid_cents) -> int`, checked with `assert` | 🟡 |
+| 5 | 13.7 | Full tray as `list[dict[...]]`, routing table `dict[str, str]`, counts per department, filter urgent, sort by weight | ⬜ |
+| 6 | 13.8 | Read the tray from a text file | ⬜ |
+| 7 | 13.9 | Received dates; "waiting too long" alerts | ⬜ |
+| 8 | 13.10 | Break it on purpose; read the errors | ⬜ |
+| 9 | 13.11 | Move asserts to pytest; work test-first (TDG) | ⬜ |
+
+**Postage rule used in the project (made up for learning):** 60 cents covers up
+to 20 grams; every gram above 20 costs 2 more cents. Postage due is never negative.
