@@ -72,6 +72,35 @@ def total_postage_due_cents(items: list[dict[str, str]]) -> int:
     return total_cents
 
 
+# ----- Subscribers (data/subscribers.csv) -----
+# Columns: first_name,last_name,email,group,joined_on,consent
+# so in each row: index 2 is the email and index 3 is the group.
+
+
+def read_subscribers(path: str) -> str:
+    # Return the whole file as one str. "with" closes the file for us.
+    with open(path, encoding="utf-8") as file:
+        text: str = file.read()
+    return text
+
+
+def subscriber_rows(text: str) -> list[list[str]]:
+    # Turn the text into rows of fields, skipping the header and blank lines.
+    lines: list[str] = text.splitlines()
+    data_lines: list[str] = lines[1:]  # everything after line 0, the header
+    return [line.split(",") for line in data_lines if line != ""]
+
+
+def count_emails(text: str) -> int:
+    emails: list[str] = [row[2] for row in subscriber_rows(text) if row[2] != ""]
+    return len(emails)
+
+
+def count_group_rows(text: str, group: str) -> int:
+    in_group: list[list[str]] = [row for row in subscriber_rows(text) if row[3] == group]
+    return len(in_group)
+
+
 # ----- Checks -----
 
 # route

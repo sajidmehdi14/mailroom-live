@@ -107,13 +107,20 @@ they have already learned.
 - A dict used as a record: `invoice["status"]`; a list of dicts.
 - `sorted(...)`, `.sort()`, `key=...` including `lambda`, `reverse=True`.
 
+**Taught in session (ahead of the course), 2026-11-28**
+- Reading a text file: `with open(path, encoding="utf-8") as file:` and `file.read()` -> one `str`; newlines `\n` count in `len`.
+- `text.splitlines()` -> `list[str]`; `line.split(",")` -> `list[str]` of fields.
+- List slicing `lines[1:]` (everything after index 0).
+- `type(value)` to see a value's type.
+- `from mailroom import name` to use functions from another file (importing runs that file's top-level code).
+
 ## 5. NOT yet allowed (teach first)
 
 These have **not** been covered. Do not use them in code the learner will read:
 
-- File reading/writing (13.8), dates and `datetime` (13.9), reading tracebacks
+- Writing files, CSV module (13.8 beyond plain reading), dates and `datetime` (13.9), reading tracebacks
   deliberately (13.10), pytest and test-first TDG (13.11).
-- `import` of any module, `if __name__ == "__main__":`.
+- Importing standard-library or third-party modules (only `from mailroom import ...` is taught), `if __name__ == "__main__":`.
 - f-strings and `.format()` (use `+` and `str(...)` for now).
 - `try` / `except`, raising exceptions.
 - Classes, `@dataclass`, `TypedDict`, `NamedTuple`, enums.
@@ -155,6 +162,7 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 | 2026-11-28 | 13.7 | Theme agreed: company mailroom. Learner skipped milestones 1–3 (basics feel solid) and starts at milestone 4. Predict exercise written in `mailroom.py`. |
 | 2026-11-28 | 13.7 | Learner chose development mode (PRIMM-AI+ skipped for building; still used to teach new concepts). Milestone 4 done: `route` and `postage_due_cents` with 11 asserts. Known limitation: `route("Package")` goes to Front Desk because matching is case-sensitive; fixing it needs `.lower()`, which is not taught yet. |
 | 2026-11-28 | 13.7 | Milestone 5 done: tray is `list[dict[str, str]]` (numbers stored as text, converted with `int(...)` so every record has one value type; mixed-type records need concepts not yet taught). `route` now takes a routing table. Added `count_by_department`, `urgent_items`, `heaviest_first`, `total_postage_due_cents`, 25 asserts and a printed morning summary. An assert caught a hand-math error in the expected postage total (120 vs real 340). |
+| 2026-11-28 | 13.7 | Subscribers: tests written first in `check.py` (str type, 24 emails, 8 daily-drinkers) and seen failing; file reading taught with `learn/read_file.py`; then `read_subscribers`, `subscriber_rows`, `count_emails`, `count_group_rows` added to `mailroom.py`. All checks pass. |
 
 ## 9. Commands cheat sheet
 
@@ -178,7 +186,7 @@ Milestones map to lessons. Status: ⬜ not started · 🟡 in progress · ✅ do
 | 3 | 13.5 | Problem mail: empty sender/department → "Unsorted"; postage due; process tray with `while` | ⏭ |
 | 4 | 13.6 | Functions with contracts: `route(kind) -> str`, `postage_due_cents(weight_grams, paid_cents) -> int`, checked with `assert` | ✅ |
 | 5 | 13.7 | Full tray as `list[dict[...]]`, routing table `dict[str, str]`, counts per department, filter urgent, sort by weight | ✅ |
-| 6 | 13.8 | Read the tray from a text file | ⬜ |
+| 6 | 13.8 | Read data from a text file: `data/subscribers.csv` (read, count emails, count group rows), tested in `check.py` | ✅ |
 | 7 | 13.9 | Received dates; "waiting too long" alerts | ⬜ |
 | 8 | 13.10 | Break it on purpose; read the errors | ⬜ |
 | 9 | 13.11 | Move asserts to pytest; work test-first (TDG) | ⬜ |
