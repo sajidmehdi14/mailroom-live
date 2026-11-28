@@ -177,6 +177,7 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 ```bash
 uv run python main.py     # print the morning mailroom summary
 uv run python checks.py   # run all checks (silent unless one fails)
+uv run mailroom.py subscribers   # subscriber total and count per group
 uv run pyright            # type check (strict)
 uv add --dev <tool>       # add a development tool
 git status                # what changed?
