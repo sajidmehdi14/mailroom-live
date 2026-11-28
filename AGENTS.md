@@ -138,7 +138,10 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 - Python 3.14, managed by `uv`. Never use `pip` directly; add packages with `uv add`.
 - Every variable that is not obvious, every parameter and every return value has a type hint.
 - `uv run pyright` must report **0 errors** before any commit.
-- Checks are plain `assert` statements next to the code they check, until pytest is taught.
+- Project layout: `mailroom.py` holds data and functions only (prints nothing);
+  `check.py` holds every `assert` check; `main.py` prints the summary.
+- Checks are plain `assert` statements in `check.py`, until pytest is taught.
+  Write the check first, see it fail, then write the code.
 - Money in integer cents; names say the unit (`amount_cents`).
 - Small functions with clear names. Prefer readable over clever.
 - Explain any non-obvious line with a short comment in plain English.
@@ -150,7 +153,7 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 2. In development mode, build and run directly, then explain. In learning mode
    (a new concept), ask the learner to **predict** first and do not show the output.
 3. Make the smallest change that does the job.
-4. After a change: `uv run python main.py` (or the relevant file) and `uv run pyright`.
+4. After a change: `uv run python check.py`, `uv run python main.py` and `uv run pyright`.
 5. Commit with a short, clear message describing what was learned or built.
    Push to `origin main` when the learner asks.
 
@@ -163,11 +166,13 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 | 2026-11-28 | 13.7 | Learner chose development mode (PRIMM-AI+ skipped for building; still used to teach new concepts). Milestone 4 done: `route` and `postage_due_cents` with 11 asserts. Known limitation: `route("Package")` goes to Front Desk because matching is case-sensitive; fixing it needs `.lower()`, which is not taught yet. |
 | 2026-11-28 | 13.7 | Milestone 5 done: tray is `list[dict[str, str]]` (numbers stored as text, converted with `int(...)` so every record has one value type; mixed-type records need concepts not yet taught). `route` now takes a routing table. Added `count_by_department`, `urgent_items`, `heaviest_first`, `total_postage_due_cents`, 25 asserts and a printed morning summary. An assert caught a hand-math error in the expected postage total (120 vs real 340). |
 | 2026-11-28 | 13.7 | Subscribers: tests written first in `check.py` (str type, 24 emails, 8 daily-drinkers) and seen failing; file reading taught with `learn/read_file.py`; then `read_subscribers`, `subscriber_rows`, `count_emails`, `count_group_rows` added to `mailroom.py`. All checks pass. |
+| 2026-11-28 | 13.7 | Split into three files: `mailroom.py` (data + functions, no output), `check.py` (all 28 checks), `main.py` (morning summary). Importing `mailroom` no longer prints anything. |
 
 ## 9. Commands cheat sheet
 
 ```bash
-uv run python main.py     # run the program
+uv run python main.py     # print the morning mailroom summary
+uv run python check.py    # run all checks (silent unless one fails)
 uv run pyright            # type check (strict)
 uv add --dev <tool>       # add a development tool
 git status                # what changed?
