@@ -121,6 +121,14 @@ def subscriber_report(text: str) -> list[str]:
     return lines
 
 
+def choose_subscribers_file(command_words: list[str]) -> str:
+    # command_words looks like ["mailroom.py", "subscribers", "other.csv"].
+    # Index 2 is the file, if one was typed; otherwise use the default file.
+    if len(command_words) > 2:
+        return command_words[2]
+    return "data/subscribers.csv"
+
+
 # ----- Command line -----
 # Runs only when this file is started directly (uv run mailroom.py ...),
 # never when checks.py or main.py import it.
@@ -128,7 +136,8 @@ def subscriber_report(text: str) -> list[str]:
 if __name__ == "__main__":
     command_words: list[str] = sys.argv  # e.g. ["mailroom.py", "subscribers"]
     if len(command_words) > 1 and command_words[1] == "subscribers":
-        for report_line in subscriber_report(read_subscribers("data/subscribers.csv")):
+        path: str = choose_subscribers_file(command_words)
+        for report_line in subscriber_report(read_subscribers(path)):
             print(report_line)
     else:
-        print("Usage: uv run mailroom.py subscribers")
+        print("Usage: uv run mailroom.py subscribers [file]")

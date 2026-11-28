@@ -12,6 +12,7 @@ from mailroom import (
     read_subscribers,
     route,
     subscriber_report,
+    choose_subscribers_file,
     routing_table,
     total_postage_due_cents,
     tray,
@@ -83,5 +84,10 @@ assert report[1] == "  daily-drinkers: 8", "groups are listed A-Z with their cou
 assert report[2] == "  gift-buyers: 8", "second group"
 assert report[3] == "  tea-curious: 8", "third group"
 assert subscriber_report("first_name,last_name,email,group\n") == ["Subscribers: 0"], "header only: total 0, no groups"
+
+# 5. Choosing the subscribers file from the command-line words.
+assert choose_subscribers_file(["mailroom.py", "subscribers"]) == "data/subscribers.csv", "no file given: use the default"
+assert choose_subscribers_file(["mailroom.py", "subscribers", "other.csv"]) == "other.csv", "a file given: use it"
+assert choose_subscribers_file(["mailroom.py", "subscribers", "a.csv", "extra"]) == "a.csv", "extra words are ignored"
 
 print("All checks passed.")

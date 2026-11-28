@@ -171,6 +171,7 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 | 2026-11-28 | 13.7 | Subscribers: tests written first in `check.py` (str type, 24 emails, 8 daily-drinkers) and seen failing; file reading taught with `learn/read_file.py`; then `read_subscribers`, `subscriber_rows`, `count_emails`, `count_group_rows` added to `mailroom.py`. All checks pass. |
 | 2026-11-28 | 13.7 | Split into three files: `mailroom.py` (data + functions, no output), `check.py` (all 28 checks), `main.py` (morning summary). Importing `mailroom` no longer prints anything. |
 | 2026-11-28 | 13.7 | Renamed `check.py` to `checks.py`. Added `subscriber_groups`, `subscriber_report` (checks written first and seen failing) and a `subscribers` command: `uv run mailroom.py subscribers` prints the total (24) and each group (8 each). Taught `sys.argv`, `__name__ == "__main__"`, `.append`, `in`. |
+| 2026-11-28 | 13.7 | `subscribers` command takes an optional file: `uv run mailroom.py subscribers [file]`, via `choose_subscribers_file` (3 checks written first). Lesson: a function named `subscribers_path` clashed with a variable of the same name in `checks.py` (`TypeError: 'str' object is not callable`), so it was renamed. A missing file still crashes with `FileNotFoundError`; a friendly message needs `try`/`except`, not taught yet. |
 
 ## 9. Commands cheat sheet
 
@@ -178,6 +179,7 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 uv run python main.py     # print the morning mailroom summary
 uv run python checks.py   # run all checks (silent unless one fails)
 uv run mailroom.py subscribers   # subscriber total and count per group
+uv run mailroom.py subscribers other.csv   # same report for another file
 uv run pyright            # type check (strict)
 uv add --dev <tool>       # add a development tool
 git status                # what changed?

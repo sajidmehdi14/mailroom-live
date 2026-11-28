@@ -9,5 +9,6 @@ See [AGENTS.md](AGENTS.md) for the learning rules, allowed concepts and progress
 uv run python main.py   # morning mailroom summary
 uv run python checks.py # all checks
 uv run mailroom.py subscribers  # subscriber counts
+uv run mailroom.py subscribers other.csv  # counts for another file
 uv run pyright          # type check (strict)
 ```
