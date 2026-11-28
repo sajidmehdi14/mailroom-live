@@ -32,8 +32,22 @@ the allowed-concepts list in section 4 in the same commit.
 
 ## 3. How we learn: PRIMM-AI+
 
-Every piece of new code goes through these five steps. The agent is a partner at
-every step, and nothing it says is accepted without a check.
+### Two modes
+
+- **Development mode (default for building the project):** PRIMM-AI+ is skipped.
+  The agent writes and runs code directly, then explains what it built and shows
+  the run output and checks. (Learner's decision, 2026-11-28.)
+- **Learning mode (for any concept not yet in section 4):** a new concept is
+  always **taught first** with the full PRIMM-AI+ cycle below, using a tiny
+  standalone example, before it is used in the project. Also used whenever the
+  learner asks for it.
+
+Even in development mode: only use allowed concepts (section 4), keep changes
+small, and verify with a run and `uv run pyright`.
+
+### The PRIMM-AI+ cycle
+
+The agent is a partner at every step, and nothing it says is accepted without a check.
 
 | Step | What the learner does | What the agent does |
 |---|---|---|
@@ -126,7 +140,8 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 
 1. Ask for approval before running commands or editing files (the learner
    keeps the agent in "ask before acting" mode).
-2. Before showing new code, ask the learner to **predict**. Do not print the output yourself first.
+2. In development mode, build and run directly, then explain. In learning mode
+   (a new concept), ask the learner to **predict** first and do not show the output.
 3. Make the smallest change that does the job.
 4. After a change: `uv run python main.py` (or the relevant file) and `uv run pyright`.
 5. Commit with a short, clear message describing what was learned or built.
@@ -138,6 +153,7 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 |---|---|---|
 | 2026-11-28 | 13.7 | Project created with `uv` (Python 3.14), strict pyright, this AGENTS.md, GitHub repo. `main.py` prints a greeting using a typed function. |
 | 2026-11-28 | 13.7 | Theme agreed: company mailroom. Learner skipped milestones 1–3 (basics feel solid) and starts at milestone 4. Predict exercise written in `mailroom.py`. |
+| 2026-11-28 | 13.7 | Learner chose development mode (PRIMM-AI+ skipped for building; still used to teach new concepts). Milestone 4 done: `route` and `postage_due_cents` with 11 asserts. Known limitation: `route("Package")` goes to Front Desk because matching is case-sensitive; fixing it needs `.lower()`, which is not taught yet. |
 
 ## 9. Commands cheat sheet
 
@@ -159,7 +175,7 @@ Milestones map to lessons. Status: ⬜ not started · 🟡 in progress · ✅ do
 | 1 | 13.3 | One mail item as typed variables (`sender`, `department`, `kind`, `weight_grams`, `postage_cents`) | ⏭ |
 | 2 | 13.4 | Route an item with `if/elif/else`; loop over a few items | ⏭ |
 | 3 | 13.5 | Problem mail: empty sender/department → "Unsorted"; postage due; process tray with `while` | ⏭ |
-| 4 | 13.6 | Functions with contracts: `route(kind) -> str`, `postage_due_cents(weight_grams, paid_cents) -> int`, checked with `assert` | 🟡 |
+| 4 | 13.6 | Functions with contracts: `route(kind) -> str`, `postage_due_cents(weight_grams, paid_cents) -> int`, checked with `assert` | ✅ |
 | 5 | 13.7 | Full tray as `list[dict[...]]`, routing table `dict[str, str]`, counts per department, filter urgent, sort by weight | ⬜ |
 | 6 | 13.8 | Read the tray from a text file | ⬜ |
 | 7 | 13.9 | Received dates; "waiting too long" alerts | ⬜ |

@@ -1,4 +1,5 @@
 def route(kind: str) -> str:
+    # Which department gets this kind of mail. Matching is case-sensitive.
     if kind == "invoice":
         return "Accounts Payable"
     elif kind == "package":
@@ -18,10 +19,19 @@ def postage_due_cents(weight_grams: int, paid_cents: int) -> int:
     return due_cents
 
 
-print(route("invoice"))
-print(route("Package"))
-print(postage_due_cents(15, 60))
-print(postage_due_cents(50, 60))
-print(postage_due_cents(10, 100))
+# Checks for route
+assert route("invoice") == "Accounts Payable", "invoices go to Accounts Payable"
+assert route("package") == "Receiving", "packages go to Receiving"
+assert route("letter") == "Front Desk", "letters go to the Front Desk"
+assert route("") == "Front Desk", "unknown or empty kind goes to the Front Desk"
+assert route("Package") == "Front Desk", "matching is case-sensitive (known limitation)"
 
-assert route("letter") == "Front Desk", "letters go to the front desk"
+# Checks for postage_due_cents
+assert postage_due_cents(15, 60) == 0, "light letter, fully paid"
+assert postage_due_cents(20, 60) == 0, "exactly 20 grams is still the base price"
+assert postage_due_cents(21, 60) == 2, "one gram over costs 2 cents"
+assert postage_due_cents(50, 60) == 60, "30 grams over: 120 required, 60 paid"
+assert postage_due_cents(50, 0) == 120, "nothing paid: full 120 due"
+assert postage_due_cents(10, 100) == 0, "overpaid: due is never negative"
+
+print("All mailroom checks passed.")
