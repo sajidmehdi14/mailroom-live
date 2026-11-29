@@ -119,7 +119,7 @@ they have already learned.
 - `try:` / `except FileNotFoundError:` to catch one specific error and respond kindly instead of crashing.
 - Dates: `from datetime import date, timedelta`; `date(2026, 11, 20)`, `date.fromisoformat("2026-11-20")`,
   `.isoformat()`, `.year` / `.month`, `.weekday()` (Monday is 0), `date - timedelta(days=30)`, comparing dates with `<` / `>=`.
-- `str.startswith("--")`.
+- `str.startswith("--")`, `str.strip()` (removes spaces at both ends).
 - pytest: test files `tests/test_*.py`, functions `def test_<behavior>() -> None:`
   with plain `assert`; `uv run pytest` finds and runs them all and names any that fail.
   Config in `pyproject.toml` (`testpaths = ["tests"]`, `pythonpath = ["."]`).
@@ -157,6 +157,9 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
   (`test_joined_exactly_30_days_ago_counts`, not `test_dates_2`). A test function
   is `def test_<behavior>() -> None:` with a plain `assert` inside.
 - Write the test first, see it fail, then write the code.
+- **The learner decides the test cases and their answers. Never change an expected
+  answer to make a test pass.** If a test fails, fix the code. If an answer looks
+  wrong, stop and tell the learner why; only they may change it.
 - Money in integer cents; names say the unit (`amount_cents`).
 - **Never read today's date inside the logic. Pass the run date in.** Functions take a
   `run_date: date` parameter; only the `if __name__ == "__main__":` command-line block
@@ -193,6 +196,7 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 | 2026-11-28 | 13.7 | Dates (checks first, 21 new): `joined_within_days` (run date minus N days up to the run date, both ends included; 7 for 2026-11-20), `next_send_date` (first Monday of next month; 2026-12-07, 2027-01-04), `option_value`, `choose_run_date`, `plain_words`. Commands `subscribers --since-days N` and `next-send`, both with `--run-date`. Rule added: never read today's date inside the logic. A badly typed date or number (e.g. `--run-date 2026-13-01`) still crashes with `ValueError`. |
 | 2026-11-28 | 13.7 | Checks moved to pytest: the 58 asserts in `checks.py` became 54 tests in `tests/` (`test_mail_tray.py`, `test_subscribers.py`, `test_dates.py`, `test_command_line.py`), one per behavior, each named for it; the 5 report-line asserts became one test. `checks.py` deleted. All 54 pass. |
 | 2026-11-28 | 13.7 | Date test run used the old `uv run python checks.py` (file deleted, so it failed). Stale `checks.py` mentions in code comments fixed; AGENTS.md now maps the old command to `uv run pytest`. |
+| 2026-11-29 | 13.7 | `check_subject(issue_text)` returns a list of problems (empty = fine): missing Subject line, empty (spaces count as empty), longer than 50 characters. Learner's 6 cases written first in `tests/test_subject.py` and seen failing (4 failed, 2 passed against the stub); character counts 27/50/51 verified; answers unchanged. Rule added: the learner decides test cases and answers. |
 
 ## 9. Commands cheat sheet
 
