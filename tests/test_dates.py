@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from mailroom import joined_within_days, next_send_date, read_subscribers, recent_report_for_file
+from mailroom.subscribers import joined_within_days, next_send_date, read_subscribers, recent_report_for_file
 
 SUBSCRIBERS_PATH: str = "data/subscribers.csv"
 RUN_DATE: date = date(2026, 11, 20)

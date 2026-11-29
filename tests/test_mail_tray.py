@@ -1,6 +1,6 @@
 # Tests for routing, postage and the morning mail tray.
 
-from mailroom import (
+from mailroom.tray import (
     count_by_department,
     heaviest_first,
     item_postage_due_cents,

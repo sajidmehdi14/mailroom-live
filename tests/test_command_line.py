@@ -3,7 +3,7 @@
 
 from datetime import date
 
-from mailroom import choose_run_date, choose_subscribers_file, option_value
+from mailroom.commands import choose_run_date, choose_subscribers_file, option_value
 
 WORDS: list[str] = ["mailroom.py", "subscribers", "--since-days", "30", "--run-date", "2026-11-20"]
 

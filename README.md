@@ -6,11 +6,10 @@ PRIMM-AI+ method from the [Agent Factory programming fundamentals track](https:/
 See [AGENTS.md](AGENTS.md) for the learning rules, allowed concepts and progress log.
 
 ```bash
-uv run python main.py   # morning mailroom summary
 uv run pytest           # all tests
-uv run mailroom.py subscribers  # subscriber counts
-uv run mailroom.py subscribers other.csv  # counts for another file
-uv run mailroom.py subscribers --since-days 30 --run-date 2026-11-20
-uv run mailroom.py next-send --run-date 2026-11-20
+uv run mailroom subscribers  # subscriber counts
+uv run mailroom subscribers other.csv  # counts for another file
+uv run mailroom subscribers --since-days 30 --run-date 2026-11-20
+uv run mailroom next-send --run-date 2026-11-20
 uv run pyright          # type check (strict)
 ```

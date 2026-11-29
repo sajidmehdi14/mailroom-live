@@ -120,6 +120,10 @@ they have already learned.
 - Dates: `from datetime import date, timedelta`; `date(2026, 11, 20)`, `date.fromisoformat("2026-11-20")`,
   `.isoformat()`, `.year` / `.month`, `.weekday()` (Monday is 0), `date - timedelta(days=30)`, comparing dates with `<` / `>=`.
 - `str.startswith("--")`, `str.strip()` (removes spaces at both ends).
+- Packages: a folder `src/mailroom/` with `__init__.py` is a package; each `.py` in it is a
+  module, imported as `from mailroom.subscribers import count_emails`. `[project.scripts]`
+  in `pyproject.toml` makes `uv run mailroom` call `mailroom.commands:main`.
+- A `"""docstring"""` at the top of a module says what the module is for.
 - pytest: test files `tests/test_*.py`, functions `def test_<behavior>() -> None:`
   with plain `assert`; `uv run pytest` finds and runs them all and names any that fail.
   Config in `pyproject.toml` (`testpaths = ["tests"]`, `pythonpath = ["."]`).
@@ -149,8 +153,19 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 - Python 3.14, managed by `uv`. Never use `pip` directly; add packages with `uv add`.
 - Every variable that is not obvious, every parameter and every return value has a type hint.
 - `uv run pyright` must report **0 errors** before any commit.
-- Project layout: `mailroom.py` holds data and functions only (prints nothing
-  when imported); `tests/` holds the pytest tests; `main.py` prints the summary.
+- **Project layout: a package under `src/mailroom/`, one module per job.**
+  | Module | Job |
+  |---|---|
+  | `subscribers.py` | Subscribers and dates: read `data/subscribers.csv`, count, report, date windows, next send |
+  | `issue.py` | The issue (one newsletter). Empty for now; reading/building issues goes here |
+  | `checks.py` | Checks on an issue (`check_subject`); each returns a list of problems |
+  | `tray.py` | The morning mail tray: routing and postage (milestones 4–5) |
+  | `commands.py` | The command line: `uv run mailroom ...` (`main()`) |
+  `tests/` holds the pytest tests; each test file imports from the module it tests.
+- **One module per job. Only the commands module prints.** Every other module
+  returns values (often a `list[str]` of lines) and `commands.py` prints them.
+  `commands.py` is also the only place that calls `date.today()`.
+- New job → new module. Don't put unrelated functions together to save a file.
 - **The checks are now tests** (pytest, `tests/test_*.py`). `checks.py` is gone:
   wherever an old instruction says `uv run python checks.py`, run `uv run pytest` instead.
   One test per behavior, and each test is named for the behavior it checks
@@ -176,7 +191,7 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 3. Make the smallest change that does the job.
 4. **When something breaks, show the learner the full error, exactly as printed,
    before changing anything.** No fix, no edit and no retry until they have seen it.
-5. After a change: `uv run pytest`, `uv run python main.py` and `uv run pyright`.
+5. After a change: `uv run pytest`, `uv run pyright`, and try the command you changed with `uv run mailroom ...`.
 6. Commit with a short, clear message describing what was learned or built.
    Push to `origin main` when the learner asks.
 
@@ -197,17 +212,17 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 | 2026-11-28 | 13.7 | Checks moved to pytest: the 58 asserts in `checks.py` became 54 tests in `tests/` (`test_mail_tray.py`, `test_subscribers.py`, `test_dates.py`, `test_command_line.py`), one per behavior, each named for it; the 5 report-line asserts became one test. `checks.py` deleted. All 54 pass. |
 | 2026-11-28 | 13.7 | Date test run used the old `uv run python checks.py` (file deleted, so it failed). Stale `checks.py` mentions in code comments fixed; AGENTS.md now maps the old command to `uv run pytest`. |
 | 2026-11-29 | 13.7 | `check_subject(issue_text)` returns a list of problems (empty = fine): missing Subject line, empty (spaces count as empty), longer than 50 characters. Learner's 6 cases written first in `tests/test_subject.py` and seen failing (4 failed, 2 passed against the stub); character counts 27/50/51 verified; answers unchanged. Rule added: the learner decides test cases and answers. |
+| 2026-11-29 | 13.7 | Turned Mailroom into a package `src/mailroom/` (subscribers, issue, checks, tray, commands); `uv run mailroom` replaces `uv run mailroom.py`. Move only: all 27 functions/data identical (checked by comparing code trees); old `__main__` block became `commands.main()`, with usage text updated to the new command. Tests: only import lines changed; 60 pass. Deleted `mailroom.py` and unused `main.py`. Learner chose: `check_subject` in `checks.py`, `issue.py` empty for now, mail tray in its own `tray.py`. Rule added: one module per job; only the commands module prints. |
 
 ## 9. Commands cheat sheet
 
 ```bash
-uv run python main.py     # print the morning mailroom summary
 uv run pytest             # run all tests
 uv run pytest -v          # list every test by name with PASSED/FAILED
-uv run mailroom.py subscribers   # subscriber total and count per group
-uv run mailroom.py subscribers other.csv   # same report for another file
-uv run mailroom.py subscribers --since-days 30 [--run-date 2026-11-20]   # joined recently
-uv run mailroom.py next-send [--run-date 2026-11-20]   # first Monday of next month
+uv run mailroom subscribers   # subscriber total and count per group
+uv run mailroom subscribers other.csv   # same report for another file
+uv run mailroom subscribers --since-days 30 [--run-date 2026-11-20]   # joined recently
+uv run mailroom next-send [--run-date 2026-11-20]   # first Monday of next month
 uv run pyright            # type check (strict)
 uv add --dev <tool>       # add a development tool
 git status                # what changed?

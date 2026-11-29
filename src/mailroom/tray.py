@@ -1,0 +1,84 @@
+"""The morning mail tray: routing each item to a department and working out postage."""
+
+# ----- Data -----
+
+# Which department gets each kind of mail. Keys are case-sensitive.
+routing_table: dict[str, str] = {
+    "invoice": "Accounts Payable",
+    "package": "Receiving",
+    "letter": "Front Desk",
+    "contract": "Legal",
+}
+
+
+# Every department, in the order the summary prints them.
+departments: list[str] = ["Accounts Payable", "Receiving", "Front Desk", "Legal"]
+
+
+# This morning's tray. Each item is a record: a dict whose values are all text.
+# Numbers are stored as text (like they would arrive from a form or a file)
+# and converted with int(...) when we need to do maths with them.
+tray: list[dict[str, str]] = [
+    {"id": "M001", "sender": "Acme Paper", "kind": "invoice", "weight_grams": "18", "paid_cents": "60", "urgent": "no"},
+    {"id": "M002", "sender": "Quick Parts", "kind": "package", "weight_grams": "850", "paid_cents": "1500", "urgent": "yes"},
+    {"id": "M003", "sender": "City Council", "kind": "letter", "weight_grams": "12", "paid_cents": "60", "urgent": "no"},
+    {"id": "M004", "sender": "Lee & Co Law", "kind": "contract", "weight_grams": "45", "paid_cents": "60", "urgent": "yes"},
+    {"id": "M005", "sender": "Blue Ink Ltd", "kind": "invoice", "weight_grams": "25", "paid_cents": "60", "urgent": "no"},
+    {"id": "M006", "sender": "Unknown", "kind": "flyer", "weight_grams": "5", "paid_cents": "0", "urgent": "no"},
+]
+
+
+
+# ----- Functions -----
+
+
+def route(kind: str, table: dict[str, str]) -> str:
+    # Look the kind up in the table; anything unknown goes to the Front Desk.
+    return table.get(kind, "Front Desk")
+
+
+
+def postage_due_cents(weight_grams: int, paid_cents: int) -> int:
+    # 60 cents covers up to 20 grams; every gram above 20 costs 2 more cents.
+    required_cents: int = 60
+    if weight_grams > 20:
+        required_cents = required_cents + (weight_grams - 20) * 2
+    due_cents: int = required_cents - paid_cents
+    if due_cents < 0:
+        return 0
+    return due_cents
+
+
+
+def item_postage_due_cents(item: dict[str, str]) -> int:
+    # Same rule as above, but reads the numbers out of one tray record.
+    return postage_due_cents(int(item["weight_grams"]), int(item["paid_cents"]))
+
+
+
+def count_by_department(items: list[dict[str, str]], table: dict[str, str]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for item in items:
+        department: str = route(item["kind"], table)
+        counts[department] = counts.get(department, 0) + 1
+    return counts
+
+
+
+def urgent_items(items: list[dict[str, str]]) -> list[dict[str, str]]:
+    return [item for item in items if item["urgent"] == "yes"]
+
+
+
+def heaviest_first(items: list[dict[str, str]]) -> list[dict[str, str]]:
+    # int(...) so "850" sorts as a number, not as text.
+    return sorted(items, key=lambda item: int(item["weight_grams"]), reverse=True)
+
+
+
+def total_postage_due_cents(items: list[dict[str, str]]) -> int:
+    total_cents: int = 0
+    for item in items:
+        total_cents = total_cents + item_postage_due_cents(item)
+    return total_cents
+

@@ -4,7 +4,7 @@
 # An issue's text has a "Subject:" line, like an email header.
 # check_subject returns a list of problems; an empty list means the subject is fine.
 
-from mailroom import check_subject
+from mailroom.checks import check_subject
 
 
 def issue_with_subject(subject: str) -> str:

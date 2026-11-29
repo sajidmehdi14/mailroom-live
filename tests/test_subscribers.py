@@ -1,7 +1,7 @@
 # Tests for reading and reporting on data/subscribers.csv.
 # Run from the project folder (uv run pytest) so the data path is found.
 
-from mailroom import (
+from mailroom.subscribers import (
     count_emails,
     count_group_rows,
     read_subscribers,
