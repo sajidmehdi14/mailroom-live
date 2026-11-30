@@ -117,6 +117,7 @@ they have already learned.
 - `if __name__ == "__main__":` runs a block only when the file is started directly, not when imported.
 - `list.append(item)` and membership tests `x in items` / `x not in items`.
 - `try:` / `except FileNotFoundError:` to catch one specific error and respond kindly instead of crashing.
+  `except ValueError:` works the same way for text that `date.fromisoformat` or `int` cannot read (2026-11-30).
 - Dates: `from datetime import date, timedelta`; `date(2026, 11, 20)`, `date.fromisoformat("2026-11-20")`,
   `.isoformat()`, `.year` / `.month`, `.weekday()` (Monday is 0), `date - timedelta(days=30)`, comparing dates with `<` / `>=`.
 - `str.startswith("--")`, `str.strip()` (removes spaces at both ends).
@@ -227,6 +228,7 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 | 2026-11-29 | 13.7 | Turned Mailroom into a package `src/mailroom/` (subscribers, issue, checks, tray, commands); `uv run mailroom` replaces `uv run mailroom.py`. Move only: all 27 functions/data identical (checked by comparing code trees); old `__main__` block became `commands.main()`, with usage text updated to the new command. Tests: only import lines changed; 60 pass. Deleted `mailroom.py` and unused `main.py`. Learner chose: `check_subject` in `checks.py`, `issue.py` empty for now, mail tray in its own `tray.py`. Rule added: one module per job; only the commands module prints. |
 | 2026-11-30 | 13.7 | `Subscriber` dataclass and `Issue` class (taught with `learn/classes.py`). Learner's cases written first in `tests/test_issue.py` (issue-01 has one link; `personalize("Ayesha")` fills `{{first_name}}`, leaves `{{unsubscribe_url}}`) and seen failing with 4 collection errors. Existing tests now pass objects in (`parse_subscribers(...)`, `parse_issue(...)`); no expected answer changed. Added `issues/issue-01.md`. 63 pass. Rule added: pass Subscriber and Issue objects around, never raw rows or raw text. Note: a `Subject:` line is now only found in the header at the top of an issue, not anywhere in the body. |
 | 2026-11-30 | 13.7 | Issue check command: `uv run mailroom check <issue file>` prints `Subject OK` or each problem; a missing file gives the friendly message. Learner's 3 cases written first in `tests/test_issue_check.py` and seen failing (import error); then `issue_check_report` and `issue_check_report_for_file` added to `checks.py` (it reuses `missing_file_message` from `subscribers.py`). 67 pass. The command still exits with code 0 when problems are found; a non-zero exit needs `sys.exit`, not taught yet. |
+| 2026-11-30 | 13.7 | Bad input no longer crashes: `bad_option_message` in `commands.py` checks `--run-date` and `--since-days` before anything runs and returns a friendly 2-line message (`Not a valid date: 2026-13-01` / `Not a whole number of days: thirty`). Learner's 3 cases written first in `tests/test_command_line.py` and seen failing (import error). 70 pass. Still open: exit code is 0 on errors (`sys.exit` not taught); `--since-days -5` is accepted. |
 
 ## 9. Commands cheat sheet
 

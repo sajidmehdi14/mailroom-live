@@ -3,7 +3,7 @@
 
 from datetime import date
 
-from mailroom.commands import choose_run_date, choose_subscribers_file, option_value
+from mailroom.commands import bad_option_message, choose_run_date, choose_subscribers_file, option_value
 
 WORDS: list[str] = ["mailroom.py", "subscribers", "--since-days", "30", "--run-date", "2026-11-20"]
 
@@ -67,3 +67,26 @@ def test_file_after_options_is_found() -> None:
 def test_file_before_options_is_found() -> None:
     words: list[str] = ["mailroom.py", "subscribers", "other.csv", "--run-date", "2026-11-20"]
     assert choose_subscribers_file(words) == "other.csv"
+
+
+# ----- bad_option_message (learner's cases) -----
+
+
+def test_invalid_run_date_gives_friendly_message() -> None:
+    words: list[str] = ["mailroom", "next-send", "--run-date", "2026-13-01"]
+    assert bad_option_message(words) == [
+        "Not a valid date: 2026-13-01",
+        "Use the form YYYY-MM-DD, e.g. 2026-11-20.",
+    ]
+
+
+def test_since_days_that_is_not_a_number_gives_friendly_message() -> None:
+    words: list[str] = ["mailroom", "subscribers", "--since-days", "thirty"]
+    assert bad_option_message(words) == [
+        "Not a whole number of days: thirty",
+        "Use a number, e.g. --since-days 30.",
+    ]
+
+
+def test_good_options_give_no_message() -> None:
+    assert bad_option_message(WORDS) == []

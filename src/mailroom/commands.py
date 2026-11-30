@@ -62,12 +62,37 @@ def choose_run_date(command_words: list[str], today: date) -> date:
 
 
 
+def bad_option_message(command_words: list[str]) -> list[str]:
+    # Checks the typed options before anything runs. Returns a friendly message for the
+    # first bad one, or [] when they are all fine. date.fromisoformat and int raise
+    # ValueError on text they cannot read; "except ValueError" catches just that error.
+    typed_date: str = option_value(command_words, "--run-date")
+    if typed_date != "":
+        try:
+            date.fromisoformat(typed_date)
+        except ValueError:
+            return ["Not a valid date: " + typed_date, "Use the form YYYY-MM-DD, e.g. 2026-11-20."]
+    typed_days: str = option_value(command_words, "--since-days")
+    if typed_days != "":
+        try:
+            int(typed_days)
+        except ValueError:
+            return ["Not a whole number of days: " + typed_days, "Use a number, e.g. --since-days 30."]
+    return []
+
+
+
 # ----- Command line -----
 
 
 def main() -> None:
     # Started by `uv run mailroom ...` (see [project.scripts] in pyproject.toml).
     command_words: list[str] = sys.argv  # e.g. ["mailroom", "next-send", "--run-date", "2026-11-20"]
+    problems: list[str] = bad_option_message(command_words)
+    if problems != []:
+        for problem in problems:
+            print(problem)
+        return  # stop here: nothing else runs with a bad option
     # The ONLY place in the project that reads today's date.
     run_date: date = choose_run_date(command_words, date.today())
     command: str = ""
