@@ -28,6 +28,13 @@ def test_7_subscribers_joined_in_last_30_days() -> None:
     assert joined_within_days(parse_subscribers(read_subscribers(SUBSCRIBERS_PATH)), RUN_DATE, 30) == 7
 
 
+def test_run_date_typed_as_text_works_once_turned_into_a_date() -> None:
+    # A run date typed as text ("2026-11-20") must be turned into a date first:
+    # passing the text itself is a TypeError (str - timedelta).
+    run_date: date = date.fromisoformat("2026-11-20")
+    assert joined_within_days(parse_subscribers(read_subscribers(SUBSCRIBERS_PATH)), run_date, 30) == 7
+
+
 def test_joined_exactly_30_days_ago_counts() -> None:
     assert joined_within_days(one_subscriber_joined_on("2026-10-21"), RUN_DATE, 30) == 1
 
