@@ -241,6 +241,7 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 | 2026-11-30 | 13.7 | Bad input no longer crashes: `bad_option_message` in `commands.py` checks `--run-date` and `--since-days` before anything runs and returns a friendly 2-line message (`Not a valid date: 2026-13-01` / `Not a whole number of days: thirty`). Learner's 3 cases written first in `tests/test_command_line.py` and seen failing (import error). 70 pass. Still open: exit code is 0 on errors (`sys.exit` not taught); `--since-days -5` is accepted. |
 | 2026-11-30 | 13.7 | Exit codes: taught `sys.exit` with `learn/exit_codes.py`. `main()` split into `run(command_words, today) -> int` (prints, returns the code) and `main()` (reads today, calls `sys.exit(run(...))`). Learner's 8 cases written first in `tests/test_exit_codes.py` and seen failing (import error): 0 for good `check`, `subscribers`, `next-send`, and no command; 1 for missing files, a bad option, and `check` on an issue with problems (`tests/issues/no-subject.md`). 78 pass. `check` with no file still exits 0, like the usage text. |
 | 2026-11-30 | 13.7 | Emoji decision: the learner chose screen width. Taught `unicodedata` with `learn/emoji_width.py`. `subject_width` in `checks.py` counts a letter 1 and an emoji 2 (skin tones, invisible markers and joined parts add 0); `check_subject` now uses it for the 50 limit. Learner's 8 cases written first in `tests/test_subject_width.py` and seen failing (import error): 🍵/👍🏽/👨‍👩‍👧 = 2, "Tea time 🍵" = 11, ten 🍵 = 20, 25 🍵 fine, 26 🍵 too long. Old 50/51-letter cases unchanged and still pass. 86 pass. Limits: the message still says "characters"; flags (🇵🇰) and keycaps are not handled specially. |
+| 2026-11-30 | 13.7 | Milestone 8 started: `learn/break_it.py` has 7 deliberate breaks using real Mailroom code (routing table, subscriber lines, run date as text, European date, file-name typo, wrong field, variable typo) and a how-to-read-a-traceback guide. The learner predicts the error type and line for each, then runs it. Already done earlier: the run-date-as-text test (pyright and pytest both caught it). Mark ✅ when the learner has done all 7. |
 
 ## 9. Commands cheat sheet
 
@@ -254,6 +255,7 @@ uv run mailroom next-send [--run-date 2026-11-20]   # first Monday of next month
 uv run mailroom check issues/issue-01.md   # check an issue: "Subject OK" or its problems
 echo $?                   # exit code of the last command: 0 = worked, 1 = went wrong
 uv run pyright            # type check (strict)
+uv run python learn/break_it.py 1   # milestone 8: predict, then break it on purpose
 uv add --dev <tool>       # add a development tool
 git status                # what changed?
 git add -A && git commit -m "message"
@@ -273,7 +275,7 @@ Milestones map to lessons. Status: ⬜ not started · 🟡 in progress · ✅ do
 | 5 | 13.7 | Full tray as `list[dict[...]]`, routing table `dict[str, str]`, counts per department, filter urgent, sort by weight | ✅ |
 | 6 | 13.8 | Read data from a text file: `data/subscribers.csv` (read, count emails, count group rows), tested in `tests/test_subscribers.py` | ✅ |
 | 7 | 13.9 | Dates: subscribers joined in the last N days; next send = first Monday of next month; `--run-date` option | ✅ |
-| 8 | 13.10 | Break it on purpose; read the errors | ⬜ |
+| 8 | 13.10 | Break it on purpose; read the errors: `learn/break_it.py` (7 breaks: KeyError … NameError), predict type and line, then run | 🟡 |
 | 9 | 13.11 | Move asserts to pytest; work test-first (TDG) | ✅ |
 
 **Postage rule used in the project (made up for learning):** 60 cents covers up
