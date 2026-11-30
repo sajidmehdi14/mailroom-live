@@ -139,6 +139,9 @@ they have already learned.
   `text.split()` (split on any spaces/newlines), `"\n".join(lines)`, `not`.
 - Exit codes (lesson: `learn/exit_codes.py`): `sys.exit(code)` ends the program and hands
   `code` to the shell (`echo $?`); 0 = it worked, 1 = something went wrong.
+- Emoji (lesson: `learn/emoji_width.py`): `import unicodedata`, `unicodedata.east_asian_width(char)`
+  ("W"/"F" = drawn 2 wide); `for char in text` gives one code point at a time; `"\u200d"` writes a
+  character by its number; `pass` (do nothing); `"🍵" * 10` repeats a str.
 
 ## 5. NOT yet allowed (teach first)
 
@@ -146,7 +149,7 @@ These have **not** been covered. Do not use them in code the learner will read:
 
 - Writing files, CSV module (13.8 beyond plain reading), time zones and `datetime.datetime`, reading tracebacks
   deliberately (13.10). (pytest from 13.11 is taught: see section 4.)
-- Importing other standard-library or third-party modules (only `sys`, `datetime`, `dataclasses` and `from mailroom import ...` are taught).
+- Importing other standard-library or third-party modules (only `sys`, `datetime`, `dataclasses`, `unicodedata` and `from mailroom import ...` are taught).
 - f-strings and `.format()` (use `+` and `str(...)` for now).
 - Raising exceptions, catching broad errors (`except Exception`), `finally`. (`sys.exit` is taught: see section 4.)
 - `TypedDict`, `NamedTuple`, enums, inheritance. (Classes and `@dataclass` are taught: see section 4.)
@@ -178,6 +181,9 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
   returns values (often a `list[str]` of lines) and `commands.py` prints them.
   `commands.py` is also the only place that calls `date.today()`: `main()` passes it to
   `run(command_words, today)`, which prints and returns the exit code; `main()` hands that to `sys.exit`.
+- **What a "character" means (learner's decision, 2026-11-30): screen width.** The Subject
+  limit (50) counts with `subject_width`: a letter or space is 1, an emoji is 2 however many
+  code points it is made of (🍵 = 2, 👍🏽 = 2, 👨‍👩‍👧 = 2). Never use `len()` to measure text a reader sees.
 - **Exit codes:** 0 when it worked; 1 for a missing file, a bad option, or `check` finding problems.
 - **Pass `Subscriber` and `Issue` objects around, never raw rows or raw text.** Raw text
   is turned into objects in exactly one place (`parse_subscribers`, `parse_issue`);
@@ -234,6 +240,7 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 | 2026-11-30 | 13.7 | Issue check command: `uv run mailroom check <issue file>` prints `Subject OK` or each problem; a missing file gives the friendly message. Learner's 3 cases written first in `tests/test_issue_check.py` and seen failing (import error); then `issue_check_report` and `issue_check_report_for_file` added to `checks.py` (it reuses `missing_file_message` from `subscribers.py`). 67 pass. The command still exits with code 0 when problems are found; a non-zero exit needs `sys.exit`, not taught yet. |
 | 2026-11-30 | 13.7 | Bad input no longer crashes: `bad_option_message` in `commands.py` checks `--run-date` and `--since-days` before anything runs and returns a friendly 2-line message (`Not a valid date: 2026-13-01` / `Not a whole number of days: thirty`). Learner's 3 cases written first in `tests/test_command_line.py` and seen failing (import error). 70 pass. Still open: exit code is 0 on errors (`sys.exit` not taught); `--since-days -5` is accepted. |
 | 2026-11-30 | 13.7 | Exit codes: taught `sys.exit` with `learn/exit_codes.py`. `main()` split into `run(command_words, today) -> int` (prints, returns the code) and `main()` (reads today, calls `sys.exit(run(...))`). Learner's 8 cases written first in `tests/test_exit_codes.py` and seen failing (import error): 0 for good `check`, `subscribers`, `next-send`, and no command; 1 for missing files, a bad option, and `check` on an issue with problems (`tests/issues/no-subject.md`). 78 pass. `check` with no file still exits 0, like the usage text. |
+| 2026-11-30 | 13.7 | Emoji decision: the learner chose screen width. Taught `unicodedata` with `learn/emoji_width.py`. `subject_width` in `checks.py` counts a letter 1 and an emoji 2 (skin tones, invisible markers and joined parts add 0); `check_subject` now uses it for the 50 limit. Learner's 8 cases written first in `tests/test_subject_width.py` and seen failing (import error): 🍵/👍🏽/👨‍👩‍👧 = 2, "Tea time 🍵" = 11, ten 🍵 = 20, 25 🍵 fine, 26 🍵 too long. Old 50/51-letter cases unchanged and still pass. 86 pass. Limits: the message still says "characters"; flags (🇵🇰) and keycaps are not handled specially. |
 
 ## 9. Commands cheat sheet
 

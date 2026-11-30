@@ -1,9 +1,37 @@
 """Checks on an issue before it is sent. Each check returns a list of problems; [] means fine."""
 
+import unicodedata
+
 from mailroom.issue import Issue, read_issue
 from mailroom.subscribers import missing_file_message
 
-SUBJECT_MAX_CHARACTERS: int = 50
+SUBJECT_MAX_CHARACTERS: int = 50  # counted by screen width: see subject_width
+
+ZERO_WIDTH_JOINER: str = "\u200d"  # invisible glue between parts of one emoji, e.g. 👨‍👩‍👧
+VARIATION_SELECTOR: str = "\ufe0f"  # invisible "draw me as an emoji" marker
+SKIN_TONE_FIRST: str = "\U0001f3fb"  # the five skin-tone modifiers, 🏻 to 🏿
+SKIN_TONE_LAST: str = "\U0001f3ff"
+
+
+def subject_width(text: str) -> int:
+    # How many columns `text` takes on screen (the learner's rule):
+    # a letter or space is 1; an emoji is 2, however many parts it is made of.
+    # Parts glued onto the emoji before them add nothing: a skin tone, the
+    # invisible markers, and anything joined on with the zero-width joiner.
+    width: int = 0
+    after_joiner: bool = False
+    for char in text:
+        if after_joiner:
+            after_joiner = False  # this part is joined onto the emoji before it
+        elif char == ZERO_WIDTH_JOINER:
+            after_joiner = True
+        elif char == VARIATION_SELECTOR or (char >= SKIN_TONE_FIRST and char <= SKIN_TONE_LAST):
+            pass  # glued on, adds nothing
+        elif unicodedata.east_asian_width(char) == "W" or unicodedata.east_asian_width(char) == "F":
+            width += 2  # drawn wide, like an emoji
+        else:
+            width += 1
+    return width
 
 
 
@@ -14,10 +42,10 @@ def check_subject(issue: Issue) -> list[str]:
         return ["Subject line is missing."]
     if issue.subject == "":
         return ["Subject is empty."]
-    if len(issue.subject) > SUBJECT_MAX_CHARACTERS:
+    if subject_width(issue.subject) > SUBJECT_MAX_CHARACTERS:
         return [
             "Subject is too long: "
-            + str(len(issue.subject))
+            + str(subject_width(issue.subject))
             + " characters (max "
             + str(SUBJECT_MAX_CHARACTERS)
             + ")."
