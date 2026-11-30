@@ -2,23 +2,30 @@
 
 from datetime import date
 
-from mailroom.subscribers import joined_within_days, next_send_date, read_subscribers, recent_report_for_file
+from mailroom.subscribers import (
+    Subscriber,
+    joined_within_days,
+    next_send_date,
+    parse_subscribers,
+    read_subscribers,
+    recent_report_for_file,
+)
 
 SUBSCRIBERS_PATH: str = "data/subscribers.csv"
 RUN_DATE: date = date(2026, 11, 20)
 HEADER: str = "first_name,last_name,email,group,joined_on,consent\n"
 
 
-def one_subscriber_joined_on(joined_on: str) -> str:
+def one_subscriber_joined_on(joined_on: str) -> list[Subscriber]:
     # A tiny file with a header and one subscriber who joined on `joined_on`.
-    return HEADER + "A,B,a@x.com,g," + joined_on + ",c\n"
+    return parse_subscribers(HEADER + "A,B,a@x.com,g," + joined_on + ",c\n")
 
 
 # ----- joined in the last N days -----
 
 
 def test_7_subscribers_joined_in_last_30_days() -> None:
-    assert joined_within_days(read_subscribers(SUBSCRIBERS_PATH), RUN_DATE, 30) == 7
+    assert joined_within_days(parse_subscribers(read_subscribers(SUBSCRIBERS_PATH)), RUN_DATE, 30) == 7
 
 
 def test_joined_exactly_30_days_ago_counts() -> None:

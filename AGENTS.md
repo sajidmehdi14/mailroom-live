@@ -128,17 +128,26 @@ they have already learned.
   with plain `assert`; `uv run pytest` finds and runs them all and names any that fail.
   Config in `pyproject.toml` (`testpaths = ["tests"]`, `pythonpath = ["."]`).
 
+**Taught in session, 2026-11-30** (lesson: `learn/classes.py`)
+- `@dataclass` (from `dataclasses`): a record with named, typed fields; `Cup("sencha", 3)`,
+  read with `cup.tea`. A decorator (`@...` above a class) writes `__init__` for us.
+- A plain `class` with `__init__(self, ...)`, attributes `self.name`, and methods
+  `def method(self, ...)`; `self` is the object the method was called on. A method may
+  return a new object of its own class (`-> Issue`).
+- `str.replace(old, new)` (gives a new str), `"a" in "cat"` (substring test),
+  `text.split()` (split on any spaces/newlines), `"\n".join(lines)`, `not`.
+
 ## 5. NOT yet allowed (teach first)
 
 These have **not** been covered. Do not use them in code the learner will read:
 
 - Writing files, CSV module (13.8 beyond plain reading), time zones and `datetime.datetime`, reading tracebacks
   deliberately (13.10). (pytest from 13.11 is taught: see section 4.)
-- Importing other standard-library or third-party modules (only `sys`, `datetime` and `from mailroom import ...` are taught).
+- Importing other standard-library or third-party modules (only `sys`, `datetime`, `dataclasses` and `from mailroom import ...` are taught).
 - f-strings and `.format()` (use `+` and `str(...)` for now).
 - Raising exceptions, catching broad errors (`except Exception`), `finally`, `sys.exit`.
-- Classes, `@dataclass`, `TypedDict`, `NamedTuple`, enums.
-- Tuples as a deliberate data structure, sets, `*args` / `**kwargs`, decorators,
+- `TypedDict`, `NamedTuple`, enums, inheritance. (Classes and `@dataclass` are taught: see section 4.)
+- Tuples as a deliberate data structure, sets, `*args` / `**kwargs`, decorators other than `@dataclass`,
   generators, `async`.
 - Third-party packages (pyright and pytest as dev tools are the only dependencies).
 - pytest fixtures, `parametrize`, `raises`, conftest.py, mocking.
@@ -156,8 +165,8 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 - **Project layout: a package under `src/mailroom/`, one module per job.**
   | Module | Job |
   |---|---|
-  | `subscribers.py` | Subscribers and dates: read `data/subscribers.csv`, count, report, date windows, next send |
-  | `issue.py` | The issue (one newsletter). Empty for now; reading/building issues goes here |
+  | `subscribers.py` | Subscribers and dates: the `Subscriber` dataclass, `parse_subscribers`, count, report, date windows, next send |
+  | `issue.py` | The issue (one newsletter): the `Issue` class (subject, preview, body, links, `personalize`), `parse_issue`, `read_issue`. Issue files live in `issues/` |
   | `checks.py` | Checks on an issue (`check_subject`); each returns a list of problems |
   | `tray.py` | The morning mail tray: routing and postage (milestones 4–5) |
   | `commands.py` | The command line: `uv run mailroom ...` (`main()`) |
@@ -165,6 +174,9 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 - **One module per job. Only the commands module prints.** Every other module
   returns values (often a `list[str]` of lines) and `commands.py` prints them.
   `commands.py` is also the only place that calls `date.today()`.
+- **Pass `Subscriber` and `Issue` objects around, never raw rows or raw text.** Raw text
+  is turned into objects in exactly one place (`parse_subscribers`, `parse_issue`);
+  every other function takes the objects (`count_emails(subscribers)`, `check_subject(issue)`).
 - New job → new module. Don't put unrelated functions together to save a file.
 - **The checks are now tests** (pytest, `tests/test_*.py`). `checks.py` is gone:
   wherever an old instruction says `uv run python checks.py`, run `uv run pytest` instead.
@@ -213,6 +225,7 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 | 2026-11-28 | 13.7 | Date test run used the old `uv run python checks.py` (file deleted, so it failed). Stale `checks.py` mentions in code comments fixed; AGENTS.md now maps the old command to `uv run pytest`. |
 | 2026-11-29 | 13.7 | `check_subject(issue_text)` returns a list of problems (empty = fine): missing Subject line, empty (spaces count as empty), longer than 50 characters. Learner's 6 cases written first in `tests/test_subject.py` and seen failing (4 failed, 2 passed against the stub); character counts 27/50/51 verified; answers unchanged. Rule added: the learner decides test cases and answers. |
 | 2026-11-29 | 13.7 | Turned Mailroom into a package `src/mailroom/` (subscribers, issue, checks, tray, commands); `uv run mailroom` replaces `uv run mailroom.py`. Move only: all 27 functions/data identical (checked by comparing code trees); old `__main__` block became `commands.main()`, with usage text updated to the new command. Tests: only import lines changed; 60 pass. Deleted `mailroom.py` and unused `main.py`. Learner chose: `check_subject` in `checks.py`, `issue.py` empty for now, mail tray in its own `tray.py`. Rule added: one module per job; only the commands module prints. |
+| 2026-11-30 | 13.7 | `Subscriber` dataclass and `Issue` class (taught with `learn/classes.py`). Learner's cases written first in `tests/test_issue.py` (issue-01 has one link; `personalize("Ayesha")` fills `{{first_name}}`, leaves `{{unsubscribe_url}}`) and seen failing with 4 collection errors. Existing tests now pass objects in (`parse_subscribers(...)`, `parse_issue(...)`); no expected answer changed. Added `issues/issue-01.md`. 63 pass. Rule added: pass Subscriber and Issue objects around, never raw rows or raw text. Note: a `Subject:` line is now only found in the header at the top of an issue, not anywhere in the body. |
 
 ## 9. Commands cheat sheet
 

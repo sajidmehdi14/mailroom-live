@@ -1,9 +1,18 @@
 """Subscribers and dates: reading data/subscribers.csv, counting and reporting on it."""
 
+from dataclasses import dataclass
 from datetime import date, timedelta
 
-# Columns: first_name,last_name,email,group,joined_on,consent
-# so in each row: index 2 is the email, index 3 the group, index 4 joined_on.
+
+@dataclass
+class Subscriber:
+    # One row of data/subscribers.csv, with joined_on already turned into a date.
+    first_name: str
+    last_name: str
+    email: str
+    group: str
+    joined_on: date
+    consent: str
 
 
 def read_subscribers(path: str) -> str:
@@ -13,44 +22,45 @@ def read_subscribers(path: str) -> str:
     return text
 
 
+def parse_subscribers(text: str) -> list[Subscriber]:
+    # Turn the file's text into Subscriber objects, skipping the header and blank lines.
+    # Columns: first_name,last_name,email,group,joined_on,consent
+    # This is the ONLY place that knows the column order.
+    subscribers: list[Subscriber] = []
+    for line in text.splitlines()[1:]:  # everything after line 0, the header
+        if line != "":
+            fields: list[str] = line.split(",")
+            subscribers.append(
+                Subscriber(fields[0], fields[1], fields[2], fields[3], date.fromisoformat(fields[4]), fields[5])
+            )
+    return subscribers
 
-def subscriber_rows(text: str) -> list[list[str]]:
-    # Turn the text into rows of fields, skipping the header and blank lines.
-    lines: list[str] = text.splitlines()
-    data_lines: list[str] = lines[1:]  # everything after line 0, the header
-    return [line.split(",") for line in data_lines if line != ""]
 
-
-
-def count_emails(text: str) -> int:
-    emails: list[str] = [row[2] for row in subscriber_rows(text) if row[2] != ""]
+def count_emails(subscribers: list[Subscriber]) -> int:
+    emails: list[str] = [subscriber.email for subscriber in subscribers if subscriber.email != ""]
     return len(emails)
 
 
-
-def count_group_rows(text: str, group: str) -> int:
-    in_group: list[list[str]] = [row for row in subscriber_rows(text) if row[3] == group]
+def count_group_rows(subscribers: list[Subscriber], group: str) -> int:
+    in_group: list[Subscriber] = [subscriber for subscriber in subscribers if subscriber.group == group]
     return len(in_group)
 
 
-
-def subscriber_groups(text: str) -> list[str]:
-    # Every group name that appears in the file, once each, in A-Z order.
+def subscriber_groups(subscribers: list[Subscriber]) -> list[str]:
+    # Every group name that appears, once each, in A-Z order.
     groups: list[str] = []
-    for row in subscriber_rows(text):
-        if row[3] not in groups:
-            groups.append(row[3])
+    for subscriber in subscribers:
+        if subscriber.group not in groups:
+            groups.append(subscriber.group)
     return sorted(groups)
 
 
-
-def subscriber_report(text: str) -> list[str]:
+def subscriber_report(subscribers: list[Subscriber]) -> list[str]:
     # The total first, then one indented line per group with its count.
-    lines: list[str] = ["Subscribers: " + str(count_emails(text))]
-    for group in subscriber_groups(text):
-        lines.append("  " + group + ": " + str(count_group_rows(text, group)))
+    lines: list[str] = ["Subscribers: " + str(count_emails(subscribers))]
+    for group in subscriber_groups(subscribers):
+        lines.append("  " + group + ": " + str(count_group_rows(subscribers, group)))
     return lines
-
 
 
 def subscriber_report_for_file(path: str) -> list[str]:
@@ -61,7 +71,7 @@ def subscriber_report_for_file(path: str) -> list[str]:
         text: str = read_subscribers(path)
     except FileNotFoundError:
         return missing_file_message(path)
-    return subscriber_report(text)
+    return subscriber_report(parse_subscribers(text))
 
 
 
@@ -75,14 +85,11 @@ def missing_file_message(path: str) -> list[str]:
 # only mailroom.commands calls date.today().
 
 
-def joined_within_days(text: str, run_date: date, days: int) -> int:
-    # Counts subscribers who joined from (run_date - days) up to run_date,
-    # both ends included. Column 4 is joined_on, written like "2026-10-21".
+def joined_within_days(subscribers: list[Subscriber], run_date: date, days: int) -> int:
+    # Counts subscribers who joined from (run_date - days) up to run_date, both ends included.
     earliest: date = run_date - timedelta(days=days)
-    recent: list[list[str]] = [
-        row
-        for row in subscriber_rows(text)
-        if date.fromisoformat(row[4]) >= earliest and date.fromisoformat(row[4]) <= run_date
+    recent: list[Subscriber] = [
+        subscriber for subscriber in subscribers if subscriber.joined_on >= earliest and subscriber.joined_on <= run_date
     ]
     return len(recent)
 
@@ -93,7 +100,7 @@ def recent_report_for_file(path: str, run_date: date, days: int) -> list[str]:
         text: str = read_subscribers(path)
     except FileNotFoundError:
         return missing_file_message(path)
-    count: int = joined_within_days(text, run_date, days)
+    count: int = joined_within_days(parse_subscribers(text), run_date, days)
     return [
         "Joined in the last " + str(days) + " days (up to " + run_date.isoformat() + "): " + str(count)
     ]
