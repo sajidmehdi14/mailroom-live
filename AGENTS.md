@@ -137,6 +137,8 @@ they have already learned.
   return a new object of its own class (`-> Issue`).
 - `str.replace(old, new)` (gives a new str), `"a" in "cat"` (substring test),
   `text.split()` (split on any spaces/newlines), `"\n".join(lines)`, `not`.
+- Exit codes (lesson: `learn/exit_codes.py`): `sys.exit(code)` ends the program and hands
+  `code` to the shell (`echo $?`); 0 = it worked, 1 = something went wrong.
 
 ## 5. NOT yet allowed (teach first)
 
@@ -146,7 +148,7 @@ These have **not** been covered. Do not use them in code the learner will read:
   deliberately (13.10). (pytest from 13.11 is taught: see section 4.)
 - Importing other standard-library or third-party modules (only `sys`, `datetime`, `dataclasses` and `from mailroom import ...` are taught).
 - f-strings and `.format()` (use `+` and `str(...)` for now).
-- Raising exceptions, catching broad errors (`except Exception`), `finally`, `sys.exit`.
+- Raising exceptions, catching broad errors (`except Exception`), `finally`. (`sys.exit` is taught: see section 4.)
 - `TypedDict`, `NamedTuple`, enums, inheritance. (Classes and `@dataclass` are taught: see section 4.)
 - Tuples as a deliberate data structure, sets, `*args` / `**kwargs`, decorators other than `@dataclass`,
   generators, `async`.
@@ -174,7 +176,9 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
   `tests/` holds the pytest tests; each test file imports from the module it tests.
 - **One module per job. Only the commands module prints.** Every other module
   returns values (often a `list[str]` of lines) and `commands.py` prints them.
-  `commands.py` is also the only place that calls `date.today()`.
+  `commands.py` is also the only place that calls `date.today()`: `main()` passes it to
+  `run(command_words, today)`, which prints and returns the exit code; `main()` hands that to `sys.exit`.
+- **Exit codes:** 0 when it worked; 1 for a missing file, a bad option, or `check` finding problems.
 - **Pass `Subscriber` and `Issue` objects around, never raw rows or raw text.** Raw text
   is turned into objects in exactly one place (`parse_subscribers`, `parse_issue`);
   every other function takes the objects (`count_emails(subscribers)`, `check_subject(issue)`).
@@ -229,6 +233,7 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 | 2026-11-30 | 13.7 | `Subscriber` dataclass and `Issue` class (taught with `learn/classes.py`). Learner's cases written first in `tests/test_issue.py` (issue-01 has one link; `personalize("Ayesha")` fills `{{first_name}}`, leaves `{{unsubscribe_url}}`) and seen failing with 4 collection errors. Existing tests now pass objects in (`parse_subscribers(...)`, `parse_issue(...)`); no expected answer changed. Added `issues/issue-01.md`. 63 pass. Rule added: pass Subscriber and Issue objects around, never raw rows or raw text. Note: a `Subject:` line is now only found in the header at the top of an issue, not anywhere in the body. |
 | 2026-11-30 | 13.7 | Issue check command: `uv run mailroom check <issue file>` prints `Subject OK` or each problem; a missing file gives the friendly message. Learner's 3 cases written first in `tests/test_issue_check.py` and seen failing (import error); then `issue_check_report` and `issue_check_report_for_file` added to `checks.py` (it reuses `missing_file_message` from `subscribers.py`). 67 pass. The command still exits with code 0 when problems are found; a non-zero exit needs `sys.exit`, not taught yet. |
 | 2026-11-30 | 13.7 | Bad input no longer crashes: `bad_option_message` in `commands.py` checks `--run-date` and `--since-days` before anything runs and returns a friendly 2-line message (`Not a valid date: 2026-13-01` / `Not a whole number of days: thirty`). Learner's 3 cases written first in `tests/test_command_line.py` and seen failing (import error). 70 pass. Still open: exit code is 0 on errors (`sys.exit` not taught); `--since-days -5` is accepted. |
+| 2026-11-30 | 13.7 | Exit codes: taught `sys.exit` with `learn/exit_codes.py`. `main()` split into `run(command_words, today) -> int` (prints, returns the code) and `main()` (reads today, calls `sys.exit(run(...))`). Learner's 8 cases written first in `tests/test_exit_codes.py` and seen failing (import error): 0 for good `check`, `subscribers`, `next-send`, and no command; 1 for missing files, a bad option, and `check` on an issue with problems (`tests/issues/no-subject.md`). 78 pass. `check` with no file still exits 0, like the usage text. |
 
 ## 9. Commands cheat sheet
 
@@ -240,6 +245,7 @@ uv run mailroom subscribers other.csv   # same report for another file
 uv run mailroom subscribers --since-days 30 [--run-date 2026-11-20]   # joined recently
 uv run mailroom next-send [--run-date 2026-11-20]   # first Monday of next month
 uv run mailroom check issues/issue-01.md   # check an issue: "Subject OK" or its problems
+echo $?                   # exit code of the last command: 0 = worked, 1 = went wrong
 uv run pyright            # type check (strict)
 uv add --dev <tool>       # add a development tool
 git status                # what changed?
