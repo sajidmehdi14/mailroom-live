@@ -7,6 +7,7 @@ Run with: uv run mailroom <command> [options]
 import sys
 from datetime import date
 
+from mailroom.checks import issue_check_report_for_file
 from mailroom.subscribers import (
     next_send_date,
     recent_report_for_file,
@@ -82,6 +83,13 @@ def main() -> None:
             report_lines = recent_report_for_file(path, run_date, int(since_days))
         for report_line in report_lines:
             print(report_line)
+    elif command == "check":
+        plain: list[str] = plain_words(command_words)
+        if len(plain) > 2:  # index 2 is the issue file, e.g. issues/issue-01.md
+            for report_line in issue_check_report_for_file(plain[2]):
+                print(report_line)
+        else:
+            print("Which issue? Usage: uv run mailroom check <issue file>")
     elif command == "next-send":
         print("next send: " + next_send_date(run_date).isoformat())
     else:
@@ -89,6 +97,7 @@ def main() -> None:
         print("  uv run mailroom subscribers [file]")
         print("  uv run mailroom subscribers --since-days N [--run-date YYYY-MM-DD] [file]")
         print("  uv run mailroom next-send [--run-date YYYY-MM-DD]")
+        print("  uv run mailroom check <issue file>")
 
 
 if __name__ == "__main__":

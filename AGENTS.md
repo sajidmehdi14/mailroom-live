@@ -167,7 +167,7 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
   |---|---|
   | `subscribers.py` | Subscribers and dates: the `Subscriber` dataclass, `parse_subscribers`, count, report, date windows, next send |
   | `issue.py` | The issue (one newsletter): the `Issue` class (subject, preview, body, links, `personalize`), `parse_issue`, `read_issue`. Issue files live in `issues/` |
-  | `checks.py` | Checks on an issue (`check_subject`); each returns a list of problems |
+  | `checks.py` | Checks on an issue (`check_subject`; each returns a list of problems) and the `check` command's report (`issue_check_report`, `issue_check_report_for_file`) |
   | `tray.py` | The morning mail tray: routing and postage (milestones 4–5) |
   | `commands.py` | The command line: `uv run mailroom ...` (`main()`) |
   `tests/` holds the pytest tests; each test file imports from the module it tests.
@@ -226,6 +226,7 @@ in the project and add it to section 4 with a note ("taught in session, <date>")
 | 2026-11-29 | 13.7 | `check_subject(issue_text)` returns a list of problems (empty = fine): missing Subject line, empty (spaces count as empty), longer than 50 characters. Learner's 6 cases written first in `tests/test_subject.py` and seen failing (4 failed, 2 passed against the stub); character counts 27/50/51 verified; answers unchanged. Rule added: the learner decides test cases and answers. |
 | 2026-11-29 | 13.7 | Turned Mailroom into a package `src/mailroom/` (subscribers, issue, checks, tray, commands); `uv run mailroom` replaces `uv run mailroom.py`. Move only: all 27 functions/data identical (checked by comparing code trees); old `__main__` block became `commands.main()`, with usage text updated to the new command. Tests: only import lines changed; 60 pass. Deleted `mailroom.py` and unused `main.py`. Learner chose: `check_subject` in `checks.py`, `issue.py` empty for now, mail tray in its own `tray.py`. Rule added: one module per job; only the commands module prints. |
 | 2026-11-30 | 13.7 | `Subscriber` dataclass and `Issue` class (taught with `learn/classes.py`). Learner's cases written first in `tests/test_issue.py` (issue-01 has one link; `personalize("Ayesha")` fills `{{first_name}}`, leaves `{{unsubscribe_url}}`) and seen failing with 4 collection errors. Existing tests now pass objects in (`parse_subscribers(...)`, `parse_issue(...)`); no expected answer changed. Added `issues/issue-01.md`. 63 pass. Rule added: pass Subscriber and Issue objects around, never raw rows or raw text. Note: a `Subject:` line is now only found in the header at the top of an issue, not anywhere in the body. |
+| 2026-11-30 | 13.7 | Issue check command: `uv run mailroom check <issue file>` prints `Subject OK` or each problem; a missing file gives the friendly message. Learner's 3 cases written first in `tests/test_issue_check.py` and seen failing (import error); then `issue_check_report` and `issue_check_report_for_file` added to `checks.py` (it reuses `missing_file_message` from `subscribers.py`). 67 pass. The command still exits with code 0 when problems are found; a non-zero exit needs `sys.exit`, not taught yet. |
 
 ## 9. Commands cheat sheet
 
@@ -236,6 +237,7 @@ uv run mailroom subscribers   # subscriber total and count per group
 uv run mailroom subscribers other.csv   # same report for another file
 uv run mailroom subscribers --since-days 30 [--run-date 2026-11-20]   # joined recently
 uv run mailroom next-send [--run-date 2026-11-20]   # first Monday of next month
+uv run mailroom check issues/issue-01.md   # check an issue: "Subject OK" or its problems
 uv run pyright            # type check (strict)
 uv add --dev <tool>       # add a development tool
 git status                # what changed?
